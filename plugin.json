@@ -1,25 +1,26 @@
 {
-  "name": "plugin-sample-vite-vue",
-  "author": "wetoria",
-  "url": "https://github.com/siyuan-note/plugin-sample-vite-vue",
-  "version": "0.0.1",
-  "minAppVersion": "2.10.14",
-  "disabledInPublish": true,
+  "name": "siyuan-tomato",
+  "author": "qislirus",
+  "url": "https://github.com/qislirus/siyuan-tomato",
+  "version": "0.1.0",
+  "minAppVersion": "3.8.8",
   "backends": [
     "all"
   ],
   "frontends": [
-    "all"
+    "desktop",
+    "desktop-window",
+    "browser-desktop"
   ],
   "displayName": {
-    "default": "plugin-sample-vite-vue",
-    "en": "plugin-sample-vite-vue",
-    "zh-CN": "plugin-sample-vite-vue"
+    "default": "Tomato",
+    "en": "Tomato",
+    "zh-CN": "番茄钟"
   },
   "description": {
-    "default": "plugin-sample-vite-vue",
-    "en": "plugin-sample-vite-vue",
-    "zh-CN": "plugin-sample-vite-vue"
+    "default": "A pomodoro focus timer for SiYuan: countdown & count up, focus stats, and focus records written to daily notes or inserted into your notes.",
+    "en": "A pomodoro focus timer for SiYuan: countdown & count up, focus stats, and focus records written to daily notes or inserted into your notes.",
+    "zh-CN": "思源番茄钟：倒计时与正向计时、专注数据统计，并把专注记录写入日记或插入笔记。"
   },
   "readme": {
     "default": "README.md",
@@ -31,5 +32,13 @@
   "funding": {
     "custom": []
   },
-  "keywords": []
+  "keywords": [
+    "pomodoro",
+    "tomato",
+    "timer",
+    "focus",
+    "番茄钟",
+    "专注",
+    "计时"
+  ]
 }

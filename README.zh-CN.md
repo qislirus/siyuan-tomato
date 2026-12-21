@@ -1,149 +1,104 @@
-# 思源笔记插件示例 - Vite & Vue3
+# 番茄钟（siyuan-tomato）
 
 [English](./README.md)
 
-> 本例同 [siyuan/plugin-sample](https://github.com/siyuan-note/plugin-sample).
+一个为思源笔记打造的番茄钟 / 专注计时插件。它在左侧边栏提供**倒计时**与**正向计时**，记录每一次专注，并可以把专注记录写进日记、以块引用「超链接」的形式插入到任意笔记中。
 
-1. 使用 Vite 打包
-2. 使用 Vue3 进行开发
-3. 提供一个github action 模板，能自动生成package.zip并上传到新版本中
-4. 提供自动更新 `plugin.json` 中的 `version` 并发布新版本的脚本。[link](#release-script)
+## 功能
 
-> [!NOTE]
->
-> 在开始之前，你需要先安装 [NodeJS](https://nodejs.org/en/download) 和 [pnpm](https://pnpm.io/installation)。
+- **倒计时与正向计时**：倒计时到点自动结束并提示；正向计时像秒表一样一直走。计时中可暂停 / 继续，可随时手动结束。
+- **快捷时长**：面板里提供一组预设分钟数（默认 15 / 25 / 45 / 60），一键切换；也支持任何 1–600 分钟的默认时长。
+- **任务名与关联文档**：可以填一个可选的专注任务名；开始时自动关联当前打开的文档，记录里附带它的块引用。
+- **专注记录写入日记**：每次专注结束，按设置**询问 / 自动写入 / 不写入**，把这条记录以列表项追加到当天（或上次记录所在日期）的日记末尾。写入失败会在历史里显示原因并可以重试。
+- **历史记录**：按日期分组展示每条专注（时间范围、时长、任务、关联文档，以及它是否已经写入日记），支持：
+  - 一键把这条记录的**块引用链接**插入到当前笔记的光标处；
+  - 在日记中打开记录所在的块；
+  - 对尚未写入日记的记录手动「写入日记」或「重试」；
+  - 删除这条记录（会先弹出确认；只删除插件的统计数据，已写入日记的内容不受影响）。
+- **数据统计**：今日 / 本周的专注分钟数与次数，近 7 天柱状图（今天高亮），跨天自动滚动。
+- **详细数据**：点「近 7 天」右上角的「详细数据」进入统计页：
+  - **累计专注**：总次数、总时长、日均时长（按有记录的天数折算）与有记录的天数；
+  - **专注时长分布**：按 `日 / 周 / 月 / 自定义` 切换统计周期，可前后翻页（自定义范围最长 31 天）；日视图是一天 12 个两小时时段的柱状图，周 / 月 / 自定义是每天一根柱；下方汇总次数与时长，点「查看专注记录」展开该周期内的每条专注；
+  - **专注时段分布**：按月展示一天中各时段（每 2 小时一段）的专注时长，并标出高峰时段。
+- **设置**：默认模式、默认倒计时、快捷时长列表、结束提示音、记录写入方式、日记所在笔记本。
+- **计时状态持久化**：关闭 dock 或切换页签不会中断计时；插件重载、应用重启后计时自动恢复；如果倒计时在关闭期间已经到点，重新打开时自动补记。
+- **命令与快捷键**：开始 / 暂停 / 继续（默认 `⌥⇧T`）与「结束本次专注」。
+- **界面**：只使用思源主题变量与一个番茄强调色，自动适配明暗主题；支持「减少动态效果」偏好；键盘可达、带 aria 标签。
 
-## 开始
+## 记录长什么样
 
-1. 通过 `Use this template` 按钮，以该仓库为模板创建你自己的项目
-> [!WARNING]
->
-> 请注意库名和插件名称一致，默认分支必须为 `main`.
+写入日记的是一个列表项（markdown），例如：
 
-> [!WARNING]
->
-> 初次尝试，请不要修改任何内容，直接通过下述方式，成功在思源里加载插件模板以后，再进行调整。
->
-> 例如，重命名 README.zh-CN.md 时，需要同步修改 `plugin.json` 的 `readme` 字段和文档链接。
-
-
-2. 使用 `git clone` 克隆创建好的仓库。
-3. 使用 `pnpm i` 安装项目所需的依赖。
-
-4. 复制 `.env.example` 文件并取名为 `.env`，修改其中的 `VITE_SIYUAN_WORKSPACE_PATH` 为你的思源工作空间。
-
-
-> [!TIP]
->
-> 如果你不喜欢将项目打包至工作空间中，可以使用 `软链接` 的方式。
->
-> 直接写入思源空间下，可通过思源的同步功能直接同步至其他设备，而软链接的方式则不会参与同步。
-> 
-> 本模板不提供软链接的具体内容，相关内容可参考 [plugin-sample-vite-svelte](https://github.com/siyuan-note/plugin-sample-vite-svelte)。
-> 
-
-
-5. 使用 `pnpm dev` 启动项目，看到类似下面的内容表示构建成功
-
-  ```
-
-  > plugin-sample-vite-vue@0.0.1 dev /path/to/your/plugin-sample-vite-vue
-  > vite build --watch
-
-  mode=> production
-  env=> {
-    VITE_SIYUAN_WORKSPACE_PATH: '/path/to/siyuan/workspace',
-  }
-
-  Siyuan workspace path is set:
-  /path/to/siyuan/workspace
-
-  Plugin will build to:
-  # ✅ 插件将会构建至下面的位置
-  /path/to/siyuan/workspace/data/plugins/plugin-sample-vite-vue
-
-  isWatch=> true
-  distDir=> /path/to/siyuan/workspace/data/plugins/plugin-sample-vite-vue
-  vite v6.3.5 building for production...
-
-  watching for file changes...
-
-  build started...
-  ✓ 26 modules transformed.
-  rendering chunks (1)...LiveReload enabled
-  ../../Siyuan-plugin/data/plugins/plugin-sample-vite-vue/index.css    1.08 kB │ gzip:  0.41 kB
-  ../../Siyuan-plugin/data/plugins/plugin-sample-vite-vue/index.js   198.60 kB │ gzip: 46.59 kB
-  [vite-plugin-static-copy] Copied 7 items.
-  built in 502ms.
-  ```
-
-   刷新思源，你将会在 `思源 - 设置 - 集市` 中看到名为 `plugin-sample-vite-vue` 的插件。
-   
-6. 启用插件, 并检查 `App.vue` 文件进行开发。
-
-   这个文件中包含了一些代码示例。
-
-
-> [!TIP]
->
-> 更多的插件代码案例，请查看： [siyuan/plugin-sample/src/index.ts](https://github.com/siyuan-note/plugin-sample/blob/main/src/index.ts)
-
-## 集市包资源
-
-`plugin.json` 中可选的 `icon` 和 `preview` 字段用于声明包根目录下的图片文件名。支持 PNG、JPEG、WebP 和 AVIF，不支持 SVG；图标最大 64 KiB，预览图最大 512 KiB。不需要图片时，请删除对应字段及传统文件 `icon.png` 或 `preview.png`，字段值不能为空字符串。
-
-README 相对图片存在于 `package.zip` 时从本地加载，否则在线集市会回退到对应的 GitHub Release。本模板会打包 `asset/*`，确保 README 图片可离线显示。带标签的赞助链接可通过包含 `label` 和 `url` 的 `funding.links` 声明，原有 `funding.custom` 仍然兼容。
-
-
-## 上架集市
-
-### 使用 Github Action
-
-1. 你可以在本地使用插件的版本创建一个名为 `v*` 的 tag。
-2. 将创建好的 tag 推送至 Github。模板项目提供了 Action 脚本自动构建新版本。
-
-
-> [!TIP]
->
-> <div id="release-script"></div>这个项目提供了自动创建 `tag` 并发布新版本的脚本，你可以通过运行 `pnpm release` 创建一个修正版本。
->
-> 你可以通过使用参数 `--mode=manual|patch|minor|major` 设置版本号的调整模式，或者通过 `pnpm release:manual` 的方式直接以特定参数进行发布。
->
-> 完整的命令列表请查看 `package.json` 文件。
-
-
-样例中自带了 github action，可以自动打包发布，请遵循以下操作：
-
-1. 设置项目 `https://github.com/OWNER/REPO/settings/actions` 页面向下划到 Workflow Permissions，打开配置
-
-![img](./asset/action.png)
-
-2. 需要发布版本的时候，push 一个格式为 `v*` 的 tag，github 就会自动打包发布 release（包括 package.zip）
-3. 工作流会创建正式 Release，因为集市读取 GitHub Latest Release，不会读取预发布版本：
-
-```yaml
-- name: Release
-    uses: ncipollo/release-action@v1
-    with:
-        allowUpdates: true
-        artifactErrorsFailBuild: true
-        artifacts: 'package.zip'
-        token: ${{ secrets.GITHUB_TOKEN }}
-        prerelease: false
+```markdown
+- 🍅 14:05–14:30 · 25 分钟 · 写周报 · ((20261221140500-abcdefg "文档标题"))
 ```
 
-### 手动发布
+- 倒计时提前结束会标注「（提前结束）」，正向计时会标注「（正向计时）」；
+- 任务名可选，没有时省略；
+- 开始时没有打开文档时不附带文档引用；标题含引号 / 括号等字符会被清洗。
 
-1. 使用 `pnpm build` 构建 `package.zip`
-2. 在 GitHub 上创建一个新的发布，使用插件版本号作为 “Tag version”，示例: https://github.com/siyuan-note/plugin-sample/releases
-3. 上传 package.zip 作为二进制附件
-4. 提交发布
+历史记录里的「插入到当前笔记」会把这条记录的块引用 `((记录块 id "🍅 …"))` 插入到当前编辑器的光标处。
 
-首次发布时，请 Fork [社区集市仓库](https://github.com/siyuan-note/bazaar)，在根目录的 `plugins.txt` 中新增一行 `owner/repo`，然后向 `main` 分支提交 PR。每行一个仓库，不添加逗号或空行；每个新增包 PR 只添加一个包。完整流程和审核规则请参阅[提交集市包](https://github.com/siyuan-note/bazaar/blob/main/README.zh-CN.md#提交集市包)。
+## 使用
 
-PR 合并后，集市会自动更新索引。后续更新只需提升清单中的 `version` 并发布包含 `package.zip` 的正式 GitHub Release，无需再次提交上架 PR。更新时效和排错方法请参阅[更新集市包](https://github.com/siyuan-note/bazaar/blob/main/README.zh-CN.md#更新集市包)，部署状态可在 [Stage 工作流](https://github.com/siyuan-note/bazaar/actions/workflows/stage.yml) 查看。
+1. 在 `设置 → 集市 → 已下载`（或 `设置 → 插件`）中启用「番茄钟」。
+2. 点击左侧栏底部的番茄图标打开面板。
+3. 选择「倒计时」或「正向计时」（仅空闲时可切换）；倒计时状态下点选一个快捷时长，或使用设置里的默认时长。
+4. 可选：填写「在专注什么？」。
+5. 点击「开始专注」（或把光标放在任务框里按 Enter）。
+6. 结束时点击「结束」或等待倒计时归零；默认会弹出确认框询问是否把这条记录追加到日记。
+7. 在历史记录里，点击插入按钮把记录以块引用形式插入当前笔记，或点「写入日记」补写；垃圾桶图标可删除该条记录。
+8. 想看更细的统计，点「近 7 天」右上角的「详细数据」；左上角的返回按钮回到计时界面。
 
+> 面板里切换模式或点选时长，会被记住为下次的默认值。
+> 手动结束且有效时长不足 1 分钟时会提示「不足 1 分钟，未记录」，不产生记录。
 
----
+## 设置项
 
-更多有关于插件的信息，请查看： [siyuan/plugin-sample](https://github.com/siyuan-note/plugin-sample).
+| 设置 | 说明 |
+| --- | --- |
+| 默认模式 | 空闲时使用倒计时还是正向计时 |
+| 默认倒计时（分钟） | 1–600 分钟 |
+| 快捷时长（分钟） | 用逗号分隔，例如 `15, 25, 45, 60` |
+| 结束提示音 | 专注结束时用 WebAudio 播放一段提示音（无音频文件） |
+| 记录写入日记 | `结束时询问`（默认）/ `自动写入` / `不写入（仅在历史中保留，可手动写入）` |
+| 日记所在笔记本 | `自动`：跟随思源当前选择的日记笔记本；也可以指定某个笔记本 |
+
+## 命令
+
+| 命令 | 默认快捷键 |
+| --- | --- |
+| 番茄钟：开始 / 暂停 / 继续 | `⌥⇧T` |
+| 番茄钟：结束本次专注 | 无（可在 `设置 → 快捷键` 里自行设置） |
+
+## 安装
+
+### 手动安装（开发）
+
+1. 安装依赖：`npm install`（或 `pnpm i`）。
+2. 复制 `.env.example` 为 `.env`，把 `VITE_SIYUAN_WORKSPACE_PATH` 设成你的思源工作空间路径。
+3. 运行 `npm run dev`，插件会被监听构建到 `<工作空间>/data/plugins/siyuan-tomato`。
+4. 在思源中打开 `设置 → 插件`，启用「番茄钟」，然后刷新界面或重启思源。
+5. 点击左侧栏底部的番茄图标打开面板。
+
+### 构建发布包
+
+```bash
+npm run typecheck   # Vue / TypeScript 类型检查
+npm run build       # 构建 dist/ 并打包 package.zip
+```
+
+`dist/` 中包含 `index.js`、`index.css`、`plugin.json`、`i18n/`、`asset/`、`icon.png`、`preview.png` 与 README。发布到集市：提升 `plugin.json` 的 `version`，推送 `v*` 标签（GitHub Action 会自动创建带 `package.zip` 的 Release），或手动创建 Release 并上传 `package.zip`。
+
+## 数据存储
+
+插件数据保存在 `<工作空间>/data/storage/petal/siyuan-tomato/` 下的三个文件：`settings`（设置）、`timer`（进行中的计时）、`records`（历史记录）。它们都是纯 JSON，删掉某个文件即可重置对应部分。
+
+## 兼容性
+
+- 思源笔记 **3.8.8 及以上**（依赖 `getActiveEditor` / `insertContent` 等插件 API）。
+- 前端：桌面端、桌面新窗口、浏览器桌面版。
+
+## 许可
+
+MIT

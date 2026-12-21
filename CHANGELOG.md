@@ -1,6 +1,11 @@
 # Changelog
 
-## v0.0.1
+## v0.1.0
 
-* [Support optional marketplace images, offline README assets, and stable releases](https://github.com/siyuan-note/siyuan/issues/19056)
-* Align the manifest URL with the current repository
+* 侧边栏番茄钟：倒计时 / 正向计时、快捷时长、可选任务名、自动关联当前打开的文档
+* 专注记录写入日记：结束时询问 / 自动写入 / 不写入，写入失败可在历史中重试
+* 历史记录：把记录的块引用插入当前笔记、在日记中打开记录块；支持删除单条记录（删除前确认，不改动已写入日记的内容）
+* 数据统计：今日 / 本周汇总、近 7 天柱状图、按日期分组的历史
+* 详细数据页：累计专注（次数 / 时长 / 日均时长）、专注时长分布（日 / 周 / 月 / 自定义切换，柱状图 + 查看专注记录）、本月专注时段分布与高峰时段
+* 设置面板、命令与快捷键（`⌥⇧T`）、计时状态持久化与恢复
+* 界面适配思源明暗主题与「减少动态效果」

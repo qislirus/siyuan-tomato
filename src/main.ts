@@ -1,37 +1,39 @@
-import {
-  Plugin,
-} from "siyuan";
+import type { App as VueApp } from 'vue'
 import { createApp } from 'vue'
-import App from './App.vue'
+import DockApp from '@/components/DockApp.vue'
 
-let plugin = null
-export function usePlugin(pluginProps?: Plugin): Plugin {
-  console.log('usePlugin', pluginProps, plugin)
-  if (pluginProps) {
-    plugin = pluginProps
-  }
-  if (!plugin && !pluginProps) {
-    console.error('need bind plugin')
-  }
-  return plugin;
+interface MountedApp {
+  app: VueApp
+  el: HTMLElement
 }
 
+let mounted: MountedApp | null = null
 
-let app = null
-export function init(plugin: Plugin) {
-  // bind plugin hook
-  usePlugin(plugin);
-
-  const div = document.createElement('div')
-  div.classList.toggle('plugin-sample-vite-vue-app')
-  div.id = this.name
-  app = createApp(App)
-  app.mount(div)
-  document.body.appendChild(div)
+/** 把侧边栏面板挂载到 dock 容器；可被多次调用（先卸载再重建） */
+export function mountDockApp(el: HTMLElement) {
+  unmountAll()
+  el.innerHTML = ''
+  el.classList.add('tomato-dock-root')
+  const app = createApp(DockApp)
+  app.mount(el)
+  mounted = {
+    app,
+    el,
+  }
 }
 
-export function destroy() {
-  app.unmount()
-  const div = document.getElementById(this.name)
-  document.body.removeChild(div)
+export function unmountAll() {
+  if (!mounted) return
+  const {
+    app,
+    el,
+  } = mounted
+  mounted = null
+  try {
+    app.unmount()
+  } catch (err) {
+    console.warn('[siyuan-tomato] 卸载面板失败', err)
+  }
+  el.innerHTML = ''
+  el.classList.remove('tomato-dock-root')
 }

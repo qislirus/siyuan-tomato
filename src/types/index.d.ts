@@ -121,9 +121,7 @@ interface Window {
     user: any;
     ws: any;
     languages: any;
-  };
-  _sy_plugin_sample: {
-    [key: string]: any;
+    config?: any;
   };
 }
 

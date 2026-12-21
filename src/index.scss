@@ -1,0 +1,104 @@
+/* 番茄钟侧边栏面板：全局外壳与设计令牌。
+   浅色令牌定义在 .tomato-app 上，深色在 html[data-theme-mode="dark"] 下覆写。 */
+
+.tomato-dock-root {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tomato-app {
+  /* 强调色（番茄红）：图形用 --tm-accent，实底按钮用 --tm-accent-fill，浅底上的文字用 --tm-accent-text */
+  --tm-accent: #d24a33;
+  --tm-accent-fill: #cc4630;
+  --tm-accent-fill-hover: #b93c27;
+  --tm-accent-text: #c23d28;
+  --tm-accent-soft: rgba(204, 70, 48, 0.1);
+  --tm-accent-bar: rgba(204, 70, 48, 0.4);
+  /* 结构与表面 */
+  --tm-line: rgba(0, 0, 0, 0.07);
+  --tm-track: rgba(0, 0, 0, 0.07);
+  --tm-panel: var(--b3-theme-surface);
+  --tm-seg-bg: var(--b3-theme-surface);
+  --tm-seg-thumb: #ffffff;
+  --tm-seg-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.03);
+  --tm-ctrl: rgba(0, 0, 0, 0.05);
+  --tm-ctrl-hover: rgba(0, 0, 0, 0.085);
+  --tm-hover: rgba(0, 0, 0, 0.04);
+  /* 文本 */
+  --tm-muted: var(--b3-theme-on-surface);
+  --tm-faint: var(--b3-theme-on-surface-light);
+
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  padding: 12px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  font-family: inherit;
+  color: var(--b3-theme-on-background);
+  scrollbar-width: thin;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-theme-mode="dark"] .tomato-app {
+  --tm-accent: #f0715a;
+  --tm-accent-fill: #c6412b;
+  --tm-accent-fill-hover: #d54d36;
+  --tm-accent-text: #f0715a;
+  --tm-accent-soft: rgba(240, 113, 90, 0.14);
+  --tm-accent-bar: rgba(240, 113, 90, 0.42);
+  --tm-line: rgba(255, 255, 255, 0.08);
+  --tm-track: rgba(255, 255, 255, 0.09);
+  --tm-panel: var(--b3-theme-surface);
+  --tm-seg-bg: var(--b3-theme-surface);
+  --tm-seg-thumb: #3f3f3f;
+  --tm-seg-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --tm-ctrl: rgba(255, 255, 255, 0.06);
+  --tm-ctrl-hover: rgba(255, 255, 255, 0.1);
+  --tm-hover: rgba(255, 255, 255, 0.045);
+  --tm-muted: var(--b3-theme-on-surface);
+  --tm-faint: var(--b3-theme-on-surface-light);
+}
+
+.tomato-app *,
+.tomato-app *::before,
+.tomato-app *::after {
+  box-sizing: border-box;
+}
+
+.tomato-app button {
+  font-family: inherit;
+}
+
+/* 原生日期输入框跟随明暗主题 */
+.tomato-app input[type="date"] {
+  color-scheme: light;
+}
+
+html[data-theme-mode="dark"] .tomato-app input[type="date"] {
+  color-scheme: dark;
+}
+
+.tomato-app .tm-section-title {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--tm-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tomato-app *,
+  .tomato-app *::before,
+  .tomato-app *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

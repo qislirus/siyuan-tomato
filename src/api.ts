@@ -475,3 +475,61 @@ export async function version(): Promise<string> {
 export async function currentTime(): Promise<number> {
   return request("/api/system/currentTime", {});
 }
+
+// **************************************** Daily Note ****************************************
+
+/** 返回完整响应（含 code / msg），用于需要错误信息的调用 */
+export async function requestRaw(url: string, data: any): Promise<IWebSocketData> {
+  return fetchSyncPost(url, data);
+}
+
+/** 追加到「今天」的日记（不存在时由内核自动创建） */
+export async function appendDailyNoteBlock(
+  notebook: NotebookId,
+  data: string,
+  dataType: DataType = "markdown"
+): Promise<IWebSocketData> {
+  let payload = {
+    notebook: notebook,
+    dataType: dataType,
+    data: data,
+  };
+  return fetchSyncPost("/api/block/appendDailyNoteBlock", payload);
+}
+
+/** 创建（或获取已存在的）指定日期的日记，date 为 yyyy-MM-dd */
+export async function createDailyNote(
+  notebook: NotebookId,
+  date?: string
+): Promise<IWebSocketData> {
+  let payload: any = { notebook: notebook };
+  if (date) {
+    payload.date = date;
+  }
+  return fetchSyncPost("/api/filetree/createDailyNote", payload);
+}
+
+export async function getDailyNoteInfo(
+  notebook: NotebookId,
+  date?: string
+): Promise<IWebSocketData> {
+  let payload: any = { notebook: notebook };
+  if (date) {
+    payload.date = date;
+  }
+  return fetchSyncPost("/api/filetree/getDailyNoteInfo", payload);
+}
+
+/** appendBlock 的完整响应版本 */
+export async function appendBlockRaw(
+  dataType: DataType,
+  data: string,
+  parentID: BlockId | DocumentId
+): Promise<IWebSocketData> {
+  let payload = {
+    dataType: dataType,
+    data: data,
+    parentID: parentID,
+  };
+  return fetchSyncPost("/api/block/appendBlock", payload);
+}
