@@ -2,7 +2,7 @@
 
 ## v0.2.3
 
-* 插件默认名称改为「番茄钟」（`displayName.default`；英文界面仍显示 Tomato）
+* 插件默认名称改为「番茄钟」（`displayName.default` 与 `zh-CN` 均为「番茄钟」，`en` 键保留 Tomato）
 * 说明文档以中文版为默认（`README.md`），英文版移至 `README.en.md`，按界面语言自动选择
 
 ## v0.2.2
