@@ -1,133 +1,131 @@
-# Tomato (siyuan-tomato)
+# 番茄钟（siyuan-tomato）
 
-[简体中文](./README.zh-CN.md)
+[English](./README.en.md)
 
-A pomodoro / focus timer for SiYuan Note. It lives in the left dock and offers **countdown** and **count-up** timers, records every focus session, writes focus records as **callouts** to today's daily note or a chosen document, and provides focus statistics.
+思源笔记的番茄钟 / 专注计时插件：在左侧停靠栏提供**倒计时**与**正向计时**，记录每一次专注，把专注记录以**提示块（Callout）**写入今日日记或指定文档，并提供专注数据统计。
 
-| Idle · pick a duration | Focusing |
+| 空闲 · 选择时长 | 专注中 |
 | :---: | :---: |
-| ![Idle](docs/screenshots/panel-idle.png) | ![Focusing](docs/screenshots/panel-running.png) |
+| ![空闲状态](docs/screenshots/panel-idle.png) | ![专注中](docs/screenshots/panel-running.png) |
 
-*(Screenshots show the Chinese UI.)*
+## 功能
 
-## Features
+### 专注计时
 
-### Focus timer
+- **倒计时 / 正向计时**：倒计时归零自动结束并播放提示音；正向计时像秒表一样累计时长。可随时暂停、继续或结束。
+- **快捷时长**：面板一键切换预设分钟数（默认 15 / 25 / 45 / 60），默认时长可在设置中调整为 1–600 分钟；切换模式或点选时长会被记住为下次的默认值。
+- **任务与关联文档**：可为本次专注填写任务名；开始时自动关联当前打开的文档，面板与历史记录中均可一键打开。
+- **快捷键**：`⌥⇧T` 开始 / 暂停 / 继续；「结束本次专注」可在 `设置 → 快捷键` 中绑定。
+- **状态持久化**：隐藏停靠栏、切换页签、重载插件或重启思源都不会中断计时；关闭期间到点的倒计时会在恢复时自动补记。
 
-- **Countdown / count up**: the countdown finishes by itself at zero with a chime; the count-up timer works like a stopwatch. Pause, resume or finish at any time.
-- **Quick durations**: one-click preset minute chips (15 / 25 / 45 / 60 by default); the default duration is adjustable between 1 and 600 minutes in settings. Switching the mode or picking a duration is remembered as the new default.
-- **Task & linked note**: add an optional task label; when a session starts the currently open document is captured and linked, and can be opened from the panel or the history.
-- **Hotkey**: `⌥⇧T` starts / pauses / resumes; "finish current session" can be bound in `Settings → Keymap`.
-- **Persistent timer**: hiding the dock, switching tabs, reloading the plugin or restarting SiYuan doesn't stop the timer; a countdown that expired while closed is finalized when restored.
+### 专注记录
 
-### Focus records
+每次专注结束，记录会以**提示块（Callout）**追加到日记或指定文档：
 
-When a session ends, the record is appended as a **callout** to the daily note or the chosen document:
-
-- **Write mode**: ask when finished (default) / write automatically / don't write (kept in history, write manually later).
-- **Write target**: **today's daily note** (default; notebook selectable) or a **chosen document** (searchable document picker, e.g. a fixed "Focus log" document).
-- **Record content**: the icon reflects the outcome — 🍅 countdown finished, ⚡ ended early, ⏱️ count up; the title line holds the focus date, time range and duration, and the body holds the task name.
+- **写入方式**：结束时询问（默认）/ 自动写入 / 不写入（保留在历史记录中，可稍后手动写入）。
+- **写入位置**：**今日日记**（默认，可指定日记所在笔记本）或**指定文档**（按标题搜索选择，例如一篇固定的「专注记录」）。
+- **记录内容**：图标按状态区分 —— 🍅 倒计时完成、⚡ 提前结束、⏱️ 正向计时；标题行为专注日期、起止时间与时长，正文为任务名。
 
 ```markdown
-> [!TIP] 🍅 **Dec 23 14:05–14:30 · 25 min**
-> **Write weekly report**
+> [!TIP] 🍅 **12月23日 14:05–14:30 · 25 分钟**
+> **写周报**
 ```
 
-Failed writes show the reason in the history and can be retried.
+写入失败会在历史记录中显示原因，可随时重试。
 
-![Focus records written to a document](docs/screenshots/records-doc.png)
+![写入文档的专注记录](docs/screenshots/records-doc.png)
 
-### History
+### 历史记录
 
-Grouped by date, showing the time range, duration, task and linked note of every session. From each row you can:
+按日期分组展示每条专注的时间范围、时长、任务与关联文档，支持：
 
-- insert a **block reference** to the record at the caret of the current note;
-- open the record block, or open the linked note;
-- **write / retry** a record that hasn't been written yet;
-- **edit the title** — the record block already written to the daily note or document is updated in sync;
-- **delete** the record (removes the plugin's data only; anything already written to the daily note or a document stays).
+- 把这条记录的**块引用**插入到当前笔记的光标处；
+- 打开记录块，或打开关联的文档；
+- 对未写入的记录**补写 / 重试**；
+- **编辑标题**，已写入日记或文档的记录块会同步更新；
+- **删除**记录（只删除插件数据，已写入日记或文档的内容不受影响）。
 
-![History](docs/screenshots/history.png)
+![历史记录](docs/screenshots/history.png)
 
-### Focus statistics
+### 数据统计
 
-- **Overview**: today's and this week's focused minutes and session count, a last-7-days bar chart (today highlighted) that rolls over at midnight.
-- **Details** (open "Details" at the top right of the Last 7 days chart):
-  - **All-time focus**: total sessions, total time, daily average and the number of focus days;
-  - **Focus time distribution**: switch between day / week / month / custom (up to 31 days) with a bar chart, and expand every session in the period;
-  - **Focus by time of day**: a month view of when you focus across the day, with the peak slot highlighted.
+- **概览**：今日与本周的专注分钟数和次数，近 7 天柱状图（今天高亮），跨天自动滚动。
+- **详细数据**（点「近 7 天」右上角的「详细数据」进入）：
+  - **累计专注**：总次数、总时长、日均时长与有记录的天数；
+  - **专注时长分布**：按日 / 周 / 月 / 自定义（最长 31 天）查看柱状图，可展开该周期内的每条专注；
+  - **专注时段分布**：按月查看一天中各时段的专注时长，并标出高峰时段。
 
-![Details](docs/screenshots/stats.png)
+![详细数据](docs/screenshots/stats.png)
 
-### Record appearance
+### 记录外观
 
-Callout records written to the daily note or a document can be styled with a **border style** and an **accent color**; changes apply immediately to records already written, with a live preview in settings:
+写入日记或文档的记录提示块可按喜好搭配**边框样式**与**配色**，修改立即作用于已写入的记录，设置里带实时预览：
 
-| Border style | Look |
+| 边框样式 | 效果 |
 | --- | --- |
-| Card (default) | Tinted rounded card with a thin border |
-| Side bar | Tinted card with a thick accent bar on the left |
-| Dashed | No fill, dashed rounded outline |
-| Underline | No border or fill, just a thin line underneath |
-| Minimal | Icon and text only |
-| Native (theme default) | Leaves the callout to the current theme |
+| 卡片（默认） | 浅色底 + 细边框的圆角卡片 |
+| 侧条 | 浅色底 + 左侧强调色竖条 |
+| 虚线框 | 无底色，虚线圆角边框 |
+| 底线 | 只在底部画一条细线 |
+| 极简 | 只保留图标与文字 |
+| 原生（跟随主题） | 保持主题对提示块的默认外观 |
 
-Accents: Tomato (default) / Amber / Teal / Blue / Violet / Theme primary, with light- and dark-theme shades.
+配色可选：番茄红（默认）/ 琥珀 / 青绿 / 湖蓝 / 紫罗兰 / 主题主色，明暗主题自动适配。
 
-![Settings](docs/screenshots/settings.png)
+![设置](docs/screenshots/settings.png)
 
-## Usage
+## 使用
 
-1. Enable "Tomato" in `Settings → Marketplace → Downloaded` (or `Settings → Plugins`) and click the tomato icon at the bottom of the left dock.
-2. Pick "Countdown" or "Count up", choose a quick duration, optionally type what you're focusing on, and click "Start focus".
-3. When the session ends (or you click "Finish"), the record is written to the daily note or the chosen document according to settings.
-4. To write records into a fixed document: open `Settings → Tomato`, set "Write to" to "Target document", then pick a document with the searchable picker.
-5. Click "Details" at the top right of the Last 7 days chart for more statistics; the back arrow at the top left returns to the timer.
+1. 在 `设置 → 集市 → 已下载`（或 `设置 → 插件`）中启用「番茄钟」，点击左侧停靠栏底部的番茄图标打开面板。
+2. 选择「倒计时」或「正向计时」，点选快捷时长，填写任务（可选），点击「开始专注」。
+3. 专注结束（或点击「结束」）后，记录按设置写入日记或指定文档。
+4. 想把记录固定写进某篇文档：在 `设置 → 番茄钟` 把「写入位置」改为「指定文档」，再点击「目标文档」搜索并选择。
+5. 点击「近 7 天」右上角的「详细数据」查看统计，左上角的返回按钮回到计时界面。
 
-> Manually finishing a session shorter than 1 minute creates no record.
+> 手动结束且不足 1 分钟的专注不会生成记录。
 
-## Settings
+## 设置项
 
-| Setting | Description |
+| 设置 | 说明 |
 | --- | --- |
-| Default mode | Countdown or count up when the timer is idle |
-| Default countdown (minutes) | 1–600 |
-| Quick durations (minutes) | Comma separated, e.g. `15, 25, 45, 60` |
-| Finish sound | Plays a chime when a session ends |
-| Write mode | Ask when finished / Write automatically / Don't write |
-| Write to | Today's daily note / Target document |
-| Target document | The document used when Write to is Target document; searchable and clearable |
-| Record border style | Card / Side bar / Dashed / Underline / Minimal / Native (theme default) |
-| Record accent | Tomato / Amber / Teal / Blue / Violet / Theme primary |
-| Style preview | Live preview of the current border + accent combination |
-| Daily note notebook | Follow SiYuan's daily-note notebook, or pick a specific notebook |
+| 默认模式 | 空闲时使用倒计时还是正向计时 |
+| 默认倒计时（分钟） | 1–600 |
+| 快捷时长（分钟） | 用逗号分隔，如 `15, 25, 45, 60` |
+| 结束提示音 | 专注结束时播放提示音 |
+| 写入方式 | 结束时询问 / 自动写入 / 不写入 |
+| 写入位置 | 今日日记 / 指定文档 |
+| 目标文档 | 「写入位置」为指定文档时使用的文档，可搜索，可清除 |
+| 记录边框样式 | 卡片 / 侧条 / 虚线框 / 底线 / 极简 / 原生（跟随主题） |
+| 记录配色 | 番茄红 / 琥珀 / 青绿 / 湖蓝 / 紫罗兰 / 主题主色 |
+| 样式预览 | 实时预览当前边框与配色的组合效果 |
+| 日记所在笔记本 | 自动跟随思源的日记笔记本，或指定某个笔记本 |
 
-## Commands
+## 命令
 
-| Command | Default hotkey |
+| 命令 | 默认快捷键 |
 | --- | --- |
-| Tomato: start / pause / resume | `⌥⇧T` |
-| Tomato: finish current session | none (assign one in `Settings → Keymap`) |
+| 番茄钟：开始 / 暂停 / 继续 | `⌥⇧T` |
+| 番茄钟：结束本次专注 | 无（可在 `设置 → 快捷键` 中设置） |
 
-## Development
+## 开发
 
 ```bash
 npm install
-npm run dev        # watch-build into <workspace>/data/plugins/siyuan-tomato
-npm run typecheck  # type check
-npm run build      # build dist/ and package.zip
+npm run dev        # 监听构建到 <工作空间>/data/plugins/siyuan-tomato
+npm run typecheck  # 类型检查
+npm run build      # 构建 dist/ 并打包 package.zip
 ```
 
-Copy `.env.example` to `.env` and set `VITE_SIYUAN_WORKSPACE_PATH` to your SiYuan workspace before developing; enable the plugin in `Settings → Plugins` and reload the UI. To release, bump `version` in `plugin.json` and push a `v*` tag — the GitHub Action creates a Release with `package.zip`.
+开发前复制 `.env.example` 为 `.env`，将 `VITE_SIYUAN_WORKSPACE_PATH` 设为你的思源工作空间路径；构建后在 `设置 → 插件` 启用并刷新界面。发布时提升 `plugin.json` 的 `version` 并推送 `v*` 标签，GitHub Action 会自动创建带 `package.zip` 的 Release。
 
-## Data storage
+## 数据存储
 
-Plugin data lives in `<workspace>/data/storage/petal/siyuan-tomato/` in three JSON files: `settings`, `timer` (the session in progress) and `records` (history). Delete a file to reset that part.
+插件数据保存在 `<工作空间>/data/storage/petal/siyuan-tomato/` 下的 `settings`、`timer`、`records` 三个 JSON 文件中，删除某个文件即可重置对应部分。
 
-## Compatibility
+## 兼容性
 
-SiYuan Note **3.8.8+**; desktop, desktop-window and browser desktop.
+思源笔记 **3.8.8 及以上**，支持桌面端、桌面新窗口与浏览器桌面版。
 
-## License
+## 许可
 
 MIT

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.3
+
+* 插件默认名称改为「番茄钟」（`displayName.default`；英文界面仍显示 Tomato）
+* 说明文档以中文版为默认（`README.md`），英文版移至 `README.en.md`，按界面语言自动选择
+
 ## v0.2.2
 
 * 插件简介改为中文：`plugin.json` 的 `description`（默认与 `zh-CN`）均为中文，移除英文简介；`package.json` 描述同步改为中文（主要面向中文社区）

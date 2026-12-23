@@ -2,7 +2,7 @@
   "name": "siyuan-tomato",
   "author": "qislirus",
   "url": "https://github.com/qislirus/siyuan-tomato",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "minAppVersion": "3.8.8",
   "backends": [
     "all"
@@ -13,7 +13,7 @@
     "browser-desktop"
   ],
   "displayName": {
-    "default": "Tomato",
+    "default": "番茄钟",
     "en": "Tomato",
     "zh-CN": "番茄钟"
   },
@@ -23,8 +23,10 @@
   },
   "readme": {
     "default": "README.md",
-    "en": "README.md",
-    "zh-CN": "README.zh-CN.md"
+    "en": "README.en.md",
+    "en-US": "README.en.md",
+    "en_US": "README.en.md",
+    "zh-CN": "README.md"
   },
   "icon": "icon.png",
   "preview": "preview.png",
