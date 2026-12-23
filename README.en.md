@@ -2,7 +2,7 @@
 
 [简体中文](./README.md)
 
-A pomodoro / focus timer for SiYuan Note. It lives in the left dock and offers **countdown** and **count-up** timers, records every focus session, writes focus records as **callouts** to today's daily note or a chosen document, and provides focus statistics.
+A pomodoro timer with session task logging: it lives in the left dock and offers **countdown** and **count-up** timers, records every focus session, writes focus records as callouts to today's daily note or a chosen document, and provides focus statistics.
 
 | Idle · pick a duration | Focusing |
 | :---: | :---: |
@@ -22,7 +22,7 @@ A pomodoro / focus timer for SiYuan Note. It lives in the left dock and offers *
 
 ### Focus records
 
-When a session ends, the record is appended as a **callout** to the daily note or the chosen document:
+When a session ends, the record is appended as a callout to the daily note or the chosen document:
 
 - **Write mode**: ask when finished (default) / write automatically / don't write (kept in history, write manually later).
 - **Write target**: **today's daily note** (default; notebook selectable) or a **chosen document** (searchable document picker, e.g. a fixed "Focus log" document).
@@ -74,8 +74,6 @@ Callout records written to the daily note or a document can be styled with a **b
 
 Accents: Tomato (default) / Amber / Teal / Blue / Violet / Theme primary, with light- and dark-theme shades.
 
-![Settings](docs/screenshots/settings.png)
-
 ## Usage
 
 1. Enable "Tomato" in `Settings → Marketplace → Downloaded` (or `Settings → Plugins`) and click the tomato icon at the bottom of the left dock.
@@ -108,21 +106,6 @@ Accents: Tomato (default) / Amber / Teal / Blue / Violet / Theme primary, with l
 | --- | --- |
 | Tomato: start / pause / resume | `⌥⇧T` |
 | Tomato: finish current session | none (assign one in `Settings → Keymap`) |
-
-## Development
-
-```bash
-npm install
-npm run dev        # watch-build into <workspace>/data/plugins/siyuan-tomato
-npm run typecheck  # type check
-npm run build      # build dist/ and package.zip
-```
-
-Copy `.env.example` to `.env` and set `VITE_SIYUAN_WORKSPACE_PATH` to your SiYuan workspace before developing; enable the plugin in `Settings → Plugins` and reload the UI. To release, bump `version` in `plugin.json` and push a `v*` tag — the GitHub Action creates a Release with `package.zip`.
-
-## Data storage
-
-Plugin data lives in `<workspace>/data/storage/petal/siyuan-tomato/` in three JSON files: `settings`, `timer` (the session in progress) and `records` (history). Delete a file to reset that part.
 
 ## Compatibility
 

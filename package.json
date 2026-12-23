@@ -1,8 +1,8 @@
 {
   "name": "siyuan-tomato",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "type": "module",
-  "description": "思源番茄钟：倒计时与正向计时，专注记录以提示块写入日记或指定文档，支持历史记录与专注数据统计。",
+  "description": "带有计时任务记录功能的番茄钟：倒计时与正向计时，专注记录以提示块写入日记或指定文档，支持历史记录与专注数据统计。",
   "author": "qislirus",
   "license": "MIT",
   "homepage": "https://github.com/qislirus/siyuan-tomato",

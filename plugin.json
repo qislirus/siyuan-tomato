@@ -2,7 +2,7 @@
   "name": "siyuan-tomato",
   "author": "qislirus",
   "url": "https://github.com/qislirus/siyuan-tomato",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "minAppVersion": "3.8.8",
   "backends": [
     "all"
@@ -18,8 +18,8 @@
     "zh-CN": "番茄钟"
   },
   "description": {
-    "default": "思源番茄钟：倒计时与正向计时，专注记录以提示块写入日记或指定文档，支持历史记录与专注数据统计。",
-    "zh-CN": "思源番茄钟：倒计时与正向计时，专注记录以提示块写入日记或指定文档，支持历史记录与专注数据统计。"
+    "default": "带有计时任务记录功能的番茄钟：倒计时与正向计时，专注记录以提示块写入日记或指定文档，支持历史记录与专注数据统计。",
+    "zh-CN": "带有计时任务记录功能的番茄钟：倒计时与正向计时，专注记录以提示块写入日记或指定文档，支持历史记录与专注数据统计。"
   },
   "readme": {
     "default": "README.md",
