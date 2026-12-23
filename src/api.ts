@@ -8,8 +8,10 @@
 
 import { fetchSyncPost, IWebSocketData } from "siyuan";
 
+// 第 4 个参数 process=false：内核返回非 0 code 时不让思源弹原生「… v3.9.0」错误条，
+// 由插件自行判断失败并给出可读提示（如记录块已不存在、写入失败原因等）。
 async function request(url: string, data: any) {
-  let response: IWebSocketData = await fetchSyncPost(url, data);
+  let response: IWebSocketData = await fetchSyncPost(url, data, undefined, false);
   let res = response.code === 0 ? response.data : null;
   return res;
 }
@@ -224,6 +226,20 @@ export async function updateBlock(
   return request(url, payload);
 }
 
+/** updateBlock 的完整响应版本（含 code / msg），用于需要错误信息的调用 */
+export async function updateBlockRaw(
+  dataType: DataType,
+  data: string,
+  id: BlockId
+): Promise<IWebSocketData> {
+  let payload = {
+    dataType: dataType,
+    data: data,
+    id: id,
+  };
+  return fetchSyncPost("/api/block/updateBlock", payload, undefined, false);
+}
+
 export async function deleteBlock(id: BlockId): Promise<IResdoOperations[]> {
   let data = {
     id: id,
@@ -319,6 +335,23 @@ export async function getBlockByID(blockId: string): Promise<Block> {
   return data[0];
 }
 
+/** 按标题模糊搜索文档（按更新时间倒序）；keyword 为空时列出最近更新的文档 */
+export async function searchDocsByTitle(keyword: string, limit: number = 30): Promise<any[]> {
+  const kw = String(keyword ?? "").trim();
+  let stmt = "select id, content, hpath, box from blocks where type = 'd'";
+  if (kw) {
+    const escaped = kw
+      .replace(/\\/g, "\\\\")
+      .replace(/%/g, "\\%")
+      .replace(/_/g, "\\_")
+      .replace(/'/g, "''");
+    stmt += ` and content like '%${escaped}%' escape '\\'`;
+  }
+  stmt += ` order by updated desc limit ${Math.max(1, Math.floor(limit))}`;
+  const rows = await sql(stmt);
+  return Array.isArray(rows) ? rows : [];
+}
+
 // **************************************** Template ****************************************
 
 export async function render(
@@ -346,7 +379,7 @@ export async function getFile(path: string): Promise<any> {
   };
   let url = "/api/file/getFile";
   try {
-    let file = await fetchSyncPost(url, data);
+    let file = await fetchSyncPost(url, data, undefined, false);
     return file;
   } catch (error_msg) {
     return null;
@@ -480,7 +513,7 @@ export async function currentTime(): Promise<number> {
 
 /** 返回完整响应（含 code / msg），用于需要错误信息的调用 */
 export async function requestRaw(url: string, data: any): Promise<IWebSocketData> {
-  return fetchSyncPost(url, data);
+  return fetchSyncPost(url, data, undefined, false);
 }
 
 /** 追加到「今天」的日记（不存在时由内核自动创建） */
@@ -494,7 +527,7 @@ export async function appendDailyNoteBlock(
     dataType: dataType,
     data: data,
   };
-  return fetchSyncPost("/api/block/appendDailyNoteBlock", payload);
+  return fetchSyncPost("/api/block/appendDailyNoteBlock", payload, undefined, false);
 }
 
 /** 创建（或获取已存在的）指定日期的日记，date 为 yyyy-MM-dd */
@@ -506,7 +539,7 @@ export async function createDailyNote(
   if (date) {
     payload.date = date;
   }
-  return fetchSyncPost("/api/filetree/createDailyNote", payload);
+  return fetchSyncPost("/api/filetree/createDailyNote", payload, undefined, false);
 }
 
 export async function getDailyNoteInfo(
@@ -517,7 +550,7 @@ export async function getDailyNoteInfo(
   if (date) {
     payload.date = date;
   }
-  return fetchSyncPost("/api/filetree/getDailyNoteInfo", payload);
+  return fetchSyncPost("/api/filetree/getDailyNoteInfo", payload, undefined, false);
 }
 
 /** appendBlock 的完整响应版本 */
@@ -531,5 +564,5 @@ export async function appendBlockRaw(
     data: data,
     parentID: parentID,
   };
-  return fetchSyncPost("/api/block/appendBlock", payload);
+  return fetchSyncPost("/api/block/appendBlock", payload, undefined, false);
 }

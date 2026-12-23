@@ -1,5 +1,8 @@
 import type {
   DailyWriteMode,
+  RecordAccent,
+  RecordBorder,
+  RecordTarget,
   TomatoSettings,
 } from '@/types/tomato'
 import { reactive } from 'vue'
@@ -9,6 +12,9 @@ import { saveNow } from './storage'
 export const MIN_MINUTES = 1
 export const MAX_MINUTES = 600
 
+export const RECORD_BORDERS: RecordBorder[] = ['card', 'bar', 'dashed', 'underline', 'minimal', 'native']
+export const RECORD_ACCENTS: RecordAccent[] = ['tomato', 'amber', 'teal', 'blue', 'violet', 'theme']
+
 export const DEFAULT_SETTINGS: TomatoSettings = {
   defaultMode: 'countdown',
   defaultMinutes: 25,
@@ -16,6 +22,11 @@ export const DEFAULT_SETTINGS: TomatoSettings = {
   sound: true,
   dailyWriteMode: 'ask',
   dailyNotebook: '',
+  recordTarget: 'daily',
+  recordDocId: '',
+  recordDocTitle: '',
+  recordBorder: 'card',
+  recordAccent: 'tomato',
 }
 
 export const settings = reactive<TomatoSettings>({
@@ -24,6 +35,24 @@ export const settings = reactive<TomatoSettings>({
 })
 
 const WRITE_MODES: DailyWriteMode[] = ['ask', 'auto', 'manual']
+const RECORD_TARGETS: RecordTarget[] = ['daily', 'doc']
+const DOC_ID_RE = /^[0-9a-z-]+$/i
+
+/** 把记录样式写到 <html> 上，供 index.scss 的全局记录样式选择器使用 */
+export function applyRecordStyle() {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.setAttribute('data-tomato-border', settings.recordBorder)
+  root.setAttribute('data-tomato-accent', settings.recordAccent)
+}
+
+/** 插件卸载时移除记录样式标记（文档里的提示块恢复主题默认外观） */
+export function clearRecordStyle() {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.removeAttribute('data-tomato-border')
+  root.removeAttribute('data-tomato-accent')
+}
 
 export function normalizeMinutes(value: unknown, fallback: number): number {
   const n = typeof value === 'number' ? value : Number(value)
@@ -52,6 +81,21 @@ export function hydrateSettings(raw: unknown) {
     ? (obj.dailyWriteMode as DailyWriteMode)
     : DEFAULT_SETTINGS.dailyWriteMode
   settings.dailyNotebook = typeof obj.dailyNotebook === 'string' ? sanitizeInline(obj.dailyNotebook, 64) : ''
+  settings.recordTarget = RECORD_TARGETS.includes(obj.recordTarget as RecordTarget)
+    ? (obj.recordTarget as RecordTarget)
+    : DEFAULT_SETTINGS.recordTarget
+  const rawDocId = typeof obj.recordDocId === 'string' ? sanitizeInline(obj.recordDocId, 64) : ''
+  settings.recordDocId = DOC_ID_RE.test(rawDocId) ? rawDocId : ''
+  settings.recordDocTitle = settings.recordDocId && typeof obj.recordDocTitle === 'string'
+    ? sanitizeInline(obj.recordDocTitle, 80)
+    : ''
+  settings.recordBorder = RECORD_BORDERS.includes(obj.recordBorder as RecordBorder)
+    ? (obj.recordBorder as RecordBorder)
+    : DEFAULT_SETTINGS.recordBorder
+  settings.recordAccent = RECORD_ACCENTS.includes(obj.recordAccent as RecordAccent)
+    ? (obj.recordAccent as RecordAccent)
+    : DEFAULT_SETTINGS.recordAccent
+  applyRecordStyle()
 }
 
 export function serializeSettings() {
@@ -63,6 +107,11 @@ export function serializeSettings() {
     sound: settings.sound,
     dailyWriteMode: settings.dailyWriteMode,
     dailyNotebook: settings.dailyNotebook,
+    recordTarget: settings.recordTarget,
+    recordDocId: settings.recordDocId,
+    recordDocTitle: settings.recordDocTitle,
+    recordBorder: settings.recordBorder,
+    recordAccent: settings.recordAccent,
   }
 }
 
@@ -72,6 +121,7 @@ export function persistSettings() {
 
 export function updateSettings(patch: Partial<TomatoSettings>) {
   Object.assign(settings, patch)
+  applyRecordStyle()
   persistSettings()
 }
 

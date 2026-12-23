@@ -49,7 +49,13 @@ export function normalizeRecord(raw: unknown): SessionRecord | null {
     dailyWritten: r.dailyWritten === true,
   }
   if (typeof r.dailyError === 'string' && r.dailyError) rec.dailyError = r.dailyError
+  if (r.writtenTarget === 'daily' || r.writtenTarget === 'doc') rec.writtenTarget = r.writtenTarget
   return rec
+}
+
+/** 是否还需要写入：本体尚未写入 */
+export function needsWrite(rec: SessionRecord): boolean {
+  return !rec.dailyWritten
 }
 
 export function hydrateRecords(raw: unknown) {

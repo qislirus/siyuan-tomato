@@ -1,10 +1,18 @@
-import type { SessionRecord } from '@/types/tomato'
+import type {
+  RecordAccent,
+  RecordBorder,
+  RecordTarget,
+  SessionRecord,
+} from '@/types/tomato'
 import {
   confirm,
   Plugin,
   Setting,
 } from 'siyuan'
-import { lsNotebooks } from '@/api'
+import {
+  getBlockByID,
+  lsNotebooks,
+} from '@/api'
 import { appReady } from '@/core/appState'
 import {
   setPluginInstance,
@@ -13,6 +21,7 @@ import {
 } from '@/core/i18n'
 import { hydrateRecords } from '@/core/records'
 import {
+  clearRecordStyle,
   DEFAULT_SETTINGS,
   formatPresetsText,
   hydrateSettings,
@@ -20,6 +29,8 @@ import {
   MIN_MINUTES,
   normalizeMinutes,
   parsePresetsText,
+  RECORD_ACCENTS,
+  RECORD_BORDERS,
   settings,
   updateSettings,
 } from '@/core/settings'
@@ -41,14 +52,19 @@ import {
 } from '@/core/timer'
 import {
   mountDockApp,
+  openDocPicker,
   unmountAll,
 } from '@/main'
-import { writeRecordToDaily } from '@/services/dailyNote'
 import { durationText } from '@/services/recordText'
+import {
+  ensureRecordBlockTags,
+  writeRecord,
+} from '@/services/recordWrite'
 import {
   dayKey,
   escapeHtml,
   formatTimeRange,
+  sanitizeInline,
 } from '@/utils/format'
 import '@/index.scss'
 
@@ -124,6 +140,21 @@ const TOMATO_ICONS = `
 <symbol id="iconTomatoChevronDown" viewBox="0 0 24 24">
   <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="m6 9.5 6 6 6-6"/>
 </symbol>
+<symbol id="iconTomatoEdit" viewBox="0 0 24 24">
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 19.5h4L19 9l-4-4L4.5 15.5v4Z"/>
+    <path d="m15 5 4 4"/>
+  </g>
+</symbol>
+<symbol id="iconTomatoClose" viewBox="0 0 24 24">
+  <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/>
+</symbol>
+<symbol id="iconTomatoSearch" viewBox="0 0 24 24">
+  <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="6.5"/>
+    <path d="m16 16 4.5 4.5"/>
+  </g>
+</symbol>
 `
 
 interface SelectOption {
@@ -145,8 +176,35 @@ function createSelect(options: SelectOption[], value: string, onChange: (value: 
   return select
 }
 
+/**
+ * 设置弹窗里的记录样式预览：结构与思源渲染的提示块一致，带 custom-tomato-record 标记，
+ * 因此会直接套用 index.scss 里按 <html data-tomato-border/accent> 生效的记录样式。
+ */
+function buildStylePreview(): HTMLElement {
+  const wrap = document.createElement('div')
+  wrap.className = 'tm-style-preview'
+  const callout = document.createElement('div')
+  callout.className = 'callout'
+  callout.setAttribute('data-type', 'NodeCallout')
+  callout.setAttribute('data-subtype', 'TIP')
+  callout.setAttribute('custom-tomato-record', '1')
+  callout.innerHTML = `
+    <div class="callout-info">
+      <span class="callout-icon">🍅</span>
+      <span class="callout-title"><span data-type="strong">${escapeHtml(t('settings.stylePreview.sampleTitle'))}</span></span>
+    </div>
+    <div class="callout-content">
+      <div class="p"><div><span data-type="strong">${escapeHtml(t('settings.stylePreview.sampleTask'))}</span></div></div>
+    </div>`
+  wrap.appendChild(callout)
+  return wrap
+}
+
 export default class PluginTomato extends Plugin {
   private notebookSelect: HTMLSelectElement | null = null
+  private docPickBtn: HTMLButtonElement | null = null
+  private docClearBtn: HTMLButtonElement | null = null
+  private docMissing = false
 
   async onload() {
     setPluginInstance(this)
@@ -189,9 +247,12 @@ export default class PluginTomato extends Plugin {
         if (timer.status !== 'idle') finishTimer()
       },
     })
-    this.setupSetting()
     initTimerRuntime()
+    // 先读取存储再构建设置界面，否则下拉框/按钮显示的是默认值
     await this.loadPluginData()
+    this.setupSetting()
+    // 旧版本写入的记录提示块没有样式标记，加载后补上
+    void ensureRecordBlockTags()
   }
 
   onunload() {
@@ -199,36 +260,47 @@ export default class PluginTomato extends Plugin {
     disposeTimerRuntime()
     unmountAll()
     flushAll()
+    clearRecordStyle()
   }
 
   private handleSessionFinished = (rec: SessionRecord) => {
     const mode = settings.dailyWriteMode
     if (mode === 'auto') {
-      void writeRecordToDaily(rec.id)
+      void writeRecord(rec.id)
       return
     }
     if (mode === 'ask') this.promptDailyWrite(rec)
   }
 
   private promptDailyWrite(rec: SessionRecord) {
+    const target = settings.recordTarget
+    const docTitle = sanitizeInline(settings.recordDocTitle, 80) || t('settings.recordDoc.untitled')
     const taskHtml = rec.task ? `<b>${escapeHtml(rec.task)}</b> · ` : ''
     const range = escapeHtml(formatTimeRange(rec.startedAt, rec.finishedAt))
     const dur = escapeHtml(durationText(rec.durationSec))
     const recDay = dayKey(rec.finishedAt)
-    const hint = recDay === dayKey(Date.now())
-      ? escapeHtml(t('dialog.askHint'))
-      : escapeHtml(tf('dialog.askHintPast', { date: recDay }))
-    const text = `${taskHtml}${range} · ${dur}<br>${hint}`
+    const isToday = recDay === dayKey(Date.now())
+    let dialogTitle = t('dialog.askTitle')
+    let hint: string
+    let confirmLabel = t('dialog.askConfirm')
+    if (target === 'doc') {
+      dialogTitle = t('dialog.askTitleDoc')
+      hint = tf('dialog.askHintDoc', { title: docTitle })
+      confirmLabel = t('dialog.askConfirmDoc')
+    } else {
+      hint = isToday ? t('dialog.askHint') : tf('dialog.askHintPast', { date: recDay })
+    }
+    const text = `${taskHtml}${range} · ${dur}<br>${escapeHtml(hint)}`
     confirm(
-      t('dialog.askTitle'),
+      dialogTitle,
       text,
       () => {
-        void writeRecordToDaily(rec.id)
+        void writeRecord(rec.id)
       },
       undefined,
       false,
       undefined,
-      t('dialog.askConfirm'),
+      confirmLabel,
     )
   }
 
@@ -352,6 +424,113 @@ export default class PluginTomato extends Plugin {
       actionElement: writeSelect,
     })
 
+    const targetSelect = createSelect(
+      [
+        {
+          value: 'daily',
+          label: t('settings.recordTarget.daily'),
+        },
+        {
+          value: 'doc',
+          label: t('settings.recordTarget.doc'),
+        },
+      ],
+      settings.recordTarget,
+      (value) => {
+        const target: RecordTarget = value === 'doc' ? 'doc' : 'daily'
+        updateSettings({ recordTarget: target })
+      },
+    )
+    this.setting.addItem({
+      title: t('settings.recordTarget.title'),
+      description: t('settings.recordTarget.description'),
+      actionElement: targetSelect,
+    })
+
+    const docRow = document.createElement('div')
+    docRow.className = 'tm-set-doc'
+    const docPickBtn = document.createElement('button')
+    docPickBtn.type = 'button'
+    docPickBtn.className = 'b3-button b3-button--outline tm-set-doc__pick'
+    const docClearBtn = document.createElement('button')
+    docClearBtn.type = 'button'
+    docClearBtn.className = 'b3-button b3-button--cancel tm-set-doc__clear'
+    docClearBtn.textContent = t('settings.recordDoc.clear')
+    docPickBtn.addEventListener('click', () => {
+      openDocPicker((doc) => {
+        this.docMissing = false
+        updateSettings({
+          recordDocId: doc.id,
+          recordDocTitle: doc.title,
+        })
+        this.refreshDocButton()
+      })
+    })
+    docClearBtn.addEventListener('click', () => {
+      this.docMissing = false
+      updateSettings({
+        recordDocId: '',
+        recordDocTitle: '',
+      })
+      this.refreshDocButton()
+    })
+    docRow.append(docPickBtn, docClearBtn)
+    this.docPickBtn = docPickBtn
+    this.docClearBtn = docClearBtn
+    this.setting.addItem({
+      title: t('settings.recordDoc.title'),
+      description: t('settings.recordDoc.description'),
+      actionElement: docRow,
+    })
+    this.refreshDocButton()
+    if (settings.recordDocId) void this.syncRecordDocTitle()
+
+    const borderSelect = createSelect(
+      RECORD_BORDERS.map((value) => ({
+        value,
+        label: t(`settings.recordBorder.${value}`),
+      })),
+      settings.recordBorder,
+      (value) => {
+        const next: RecordBorder = RECORD_BORDERS.includes(value as RecordBorder)
+          ? (value as RecordBorder)
+          : DEFAULT_SETTINGS.recordBorder
+        updateSettings({ recordBorder: next })
+      },
+    )
+    this.setting.addItem({
+      title: t('settings.recordBorder.title'),
+      description: t('settings.recordBorder.description'),
+      actionElement: borderSelect,
+    })
+
+    const accentSelect = createSelect(
+      RECORD_ACCENTS.map((value) => ({
+        value,
+        label: t(`settings.recordAccent.${value}`),
+      })),
+      settings.recordAccent,
+      (value) => {
+        const next: RecordAccent = RECORD_ACCENTS.includes(value as RecordAccent)
+          ? (value as RecordAccent)
+          : DEFAULT_SETTINGS.recordAccent
+        updateSettings({ recordAccent: next })
+      },
+    )
+    this.setting.addItem({
+      title: t('settings.recordAccent.title'),
+      description: t('settings.recordAccent.description'),
+      actionElement: accentSelect,
+    })
+
+    this.setting.addItem({
+      title: t('settings.stylePreview.title'),
+      description: t('settings.stylePreview.description'),
+      // SiYuan 的 Setting：direction "row" 才是标题在上、控件独占一行（默认 column 为左右并排）
+      direction: 'row',
+      actionElement: buildStylePreview(),
+    })
+
     const notebookSelect = createSelect(
       [
         {
@@ -371,6 +550,47 @@ export default class PluginTomato extends Plugin {
       actionElement: notebookSelect,
     })
     void this.refreshNotebookSelect()
+  }
+
+  private refreshDocButton() {
+    const btn = this.docPickBtn
+    if (!btn) return
+    const title = sanitizeInline(settings.recordDocTitle, 24) || t('settings.recordDoc.untitled')
+    if (!settings.recordDocId) {
+      btn.textContent = t('settings.recordDoc.pick')
+      btn.title = t('settings.recordDoc.pick')
+    } else if (this.docMissing) {
+      btn.textContent = t('settings.recordDoc.missing')
+      btn.title = t('settings.recordDoc.missing')
+    } else {
+      btn.textContent = tf('settings.recordDoc.picked', { title })
+      btn.title = sanitizeInline(settings.recordDocTitle, 80) || t('settings.recordDoc.untitled')
+    }
+    if (this.docClearBtn) this.docClearBtn.style.display = settings.recordDocId ? '' : 'none'
+  }
+
+  /** 校准目标文档缓存标题；文档已被删除时在按钮上提示重新选择 */
+  private async syncRecordDocTitle() {
+    const docId = settings.recordDocId
+    if (!docId) return
+    let block: Block | undefined
+    try {
+      block = await getBlockByID(docId)
+    } catch {
+      block = undefined
+    }
+    if (settings.recordDocId !== docId) return
+    if (!block || block.type !== 'd') {
+      this.docMissing = true
+      this.refreshDocButton()
+      return
+    }
+    this.docMissing = false
+    const title = sanitizeInline(block.content ?? '', 80)
+    if (title && title !== settings.recordDocTitle) {
+      updateSettings({ recordDocTitle: title })
+    }
+    this.refreshDocButton()
   }
 
   private async refreshNotebookSelect() {

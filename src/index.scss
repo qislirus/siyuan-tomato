@@ -102,3 +102,240 @@ html[data-theme-mode="dark"] .tomato-app input[type="date"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* 设置弹窗中的「目标文档」行：弹窗渲染在 .tomato-app 之外，只能用全局样式 */
+.tm-set-doc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.tm-set-doc__pick {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tm-set-doc__clear {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   记录提示块样式（全局）
+   插件写入日记 / 文档的记录是带 custom-tomato-record="1" 块属性的提示块（Callout）。
+   这里按 <html data-tomato-border=… data-tomato-accent=…> 给它们统一换外观；
+   选择器优先级高于常见主题（如 Tsundoku 的 .protyle-wysiwyg .callout[data-subtype]），
+   border-radius 需要 !important 才能压过 Tsundoku 自带的 !important。
+   ========================================================================== */
+
+/* 配色：--tm-rec-accent 是强调色，--tm-rec-soft / --tm-rec-line 是由它派生的浅底与细线 */
+html[data-tomato-accent="tomato"] { --tm-rec-accent: #d24a33; }
+html[data-tomato-accent="amber"] { --tm-rec-accent: #d9820b; }
+html[data-tomato-accent="teal"] { --tm-rec-accent: #0f9488; }
+html[data-tomato-accent="blue"] { --tm-rec-accent: #2f6fed; }
+html[data-tomato-accent="violet"] { --tm-rec-accent: #7c4ddb; }
+html[data-tomato-accent="theme"] { --tm-rec-accent: var(--b3-theme-primary); }
+
+html {
+  --tm-rec-soft: color-mix(in srgb, var(--tm-rec-accent, #d24a33) 8%, transparent);
+  --tm-rec-line: color-mix(in srgb, var(--tm-rec-accent, #d24a33) 30%, transparent);
+}
+
+html[data-theme-mode="dark"] {
+  --tm-rec-soft: color-mix(in srgb, var(--tm-rec-accent, #f0715a) 14%, transparent);
+  --tm-rec-line: color-mix(in srgb, var(--tm-rec-accent, #f0715a) 38%, transparent);
+}
+
+html[data-theme-mode="dark"][data-tomato-accent="tomato"] { --tm-rec-accent: #f0715a; }
+html[data-theme-mode="dark"][data-tomato-accent="amber"] { --tm-rec-accent: #f0a03a; }
+html[data-theme-mode="dark"][data-tomato-accent="teal"] { --tm-rec-accent: #3fc7b4; }
+html[data-theme-mode="dark"][data-tomato-accent="blue"] { --tm-rec-accent: #6ea0ff; }
+html[data-theme-mode="dark"][data-tomato-accent="violet"] { --tm-rec-accent: #b18cff; }
+
+/* 公共版式（native 原生样式时不介入，交给主题） */
+html:not([data-tomato-border="native"]) .callout[custom-tomato-record="1"] {
+  /* 图标槽位宽度与图标-文字间距：标题（图标之后）与正文（缩进相同宽度）左缘对齐 */
+  --tm-rec-icon-w: 1.4em;
+  --tm-rec-gap: 6px;
+  position: relative;
+  color: var(--b3-theme-on-background);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px !important;
+  padding: 9px 14px 10px;
+  margin: 6px 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+html:not([data-tomato-border="native"]) .callout[custom-tomato-record="1"]::before {
+  content: none;
+  display: none;
+}
+
+html:not([data-tomato-border="native"]) .callout[custom-tomato-record="1"] .callout-info {
+  color: var(--tm-rec-accent, #d24a33);
+  align-items: center;
+}
+
+html:not([data-tomato-border="native"]) .callout[custom-tomato-record="1"] .callout-icon {
+  /* 固定宽度槽位、emoji 居中：槽宽用 em（与正文同字号基准）保证两行左缘严格对齐 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--tm-rec-icon-w);
+  height: auto;
+  padding: 0;
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.4;
+  text-align: center;
+  background: transparent;
+  border-radius: 0;
+}
+
+html:not([data-tomato-border="native"]) .callout[custom-tomato-record="1"] .callout-title {
+  font-weight: 600;
+  font-size: 100%;
+  line-height: 1.5;
+  opacity: 1;
+  margin-left: var(--tm-rec-gap);
+  letter-spacing: 0.01em;
+}
+
+html:not([data-tomato-border="native"]) .callout[custom-tomato-record="1"] .callout-content {
+  padding-left: calc(var(--tm-rec-icon-w) + var(--tm-rec-gap));
+  color: var(--b3-theme-on-background);
+}
+
+html:not([data-tomato-border="native"]) .callout[custom-tomato-record="1"] .callout-content .p {
+  margin: 0;
+  padding: 2px 0 0;
+  color: inherit;
+}
+
+/* card 卡片（默认）：浅色底 + 细边框 */
+html[data-tomato-border="card"] .callout[custom-tomato-record="1"] {
+  background-color: var(--tm-rec-soft);
+  border-color: var(--tm-rec-line);
+}
+
+html[data-tomato-border="card"] .callout[custom-tomato-record="1"]:hover {
+  border-color: color-mix(in srgb, var(--tm-rec-accent, #d24a33) 55%, transparent);
+}
+
+/* bar 侧条：浅色底 + 左侧色条 */
+html[data-tomato-border="bar"] .callout[custom-tomato-record="1"] {
+  background-color: var(--tm-rec-soft);
+  padding: 8px 12px 9px 16px;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+html[data-tomato-border="bar"] .callout[custom-tomato-record="1"]::before {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--tm-rec-accent, #d24a33);
+  border-radius: 0;
+}
+
+/* dashed 虚线框 */
+html[data-tomato-border="dashed"] .callout[custom-tomato-record="1"] {
+  background-color: transparent;
+  border: 1px dashed color-mix(in srgb, var(--tm-rec-accent, #d24a33) 55%, transparent);
+  padding: 8px 12px 9px;
+  border-radius: 10px !important;
+}
+
+html[data-tomato-border="dashed"] .callout[custom-tomato-record="1"]:hover {
+  border-color: var(--tm-rec-accent, #d24a33);
+}
+
+/* underline 底线 */
+html[data-tomato-border="underline"] .callout[custom-tomato-record="1"] {
+  background-color: transparent;
+  border: none;
+  border-bottom: 2px solid var(--tm-rec-line);
+  border-radius: 0 !important;
+  padding: 2px 2px 8px;
+  margin: 8px 0;
+}
+
+/* minimal 极简：无边框无底色，只保留图标与文字 */
+html[data-tomato-border="minimal"] .callout[custom-tomato-record="1"] {
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: 0 !important;
+  padding: 2px 0;
+  margin: 4px 0;
+}
+
+/* 设置弹窗里的样式预览（结构与文档中的提示块一致，带 custom-tomato-record 标记） */
+.tm-style-preview {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--b3-theme-background);
+  border: 1px solid var(--b3-border-color, rgba(127, 127, 127, 0.22));
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--b3-theme-on-background);
+}
+
+.tm-style-preview .callout {
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  line-height: 26px;
+}
+
+.tm-style-preview .callout-info {
+  display: flex;
+  align-items: center;
+}
+
+.tm-style-preview .callout-icon {
+  display: flex;
+}
+
+/* 预览里的「原生」样式：设置弹窗不在 .protyle-wysiwyg 内，主题的原生提示块样式不生效，这里手动模拟 */
+html[data-tomato-border="native"] .tm-style-preview .callout[custom-tomato-record="1"] {
+  background-color: color-mix(in srgb, var(--b3-callout-tip, #11ad81) 10%, transparent);
+  border: 1px solid var(--b3-callout-tip, #11ad81);
+  border-radius: 7px;
+  padding: 4px 4px 4px 10px;
+  margin: 2px 0;
+  color: var(--b3-theme-on-background);
+}
+
+html[data-tomato-border="native"] .tm-style-preview .callout[custom-tomato-record="1"] .callout-info {
+  color: var(--b3-callout-tip, #11ad81);
+}
+
+html[data-tomato-border="native"] .tm-style-preview .callout[custom-tomato-record="1"] .callout-icon {
+  padding: 4px;
+}
+
+html[data-tomato-border="native"] .tm-style-preview .callout[custom-tomato-record="1"] .callout-title {
+  font-weight: 500;
+  font-size: 114%;
+  opacity: 0.86;
+  margin-left: 4px;
+}
+
+html[data-tomato-border="native"] .tm-style-preview .callout[custom-tomato-record="1"] .callout-content .p {
+  padding: 4px;
+  margin: 2px 0;
+  color: var(--b3-theme-on-surface);
+}

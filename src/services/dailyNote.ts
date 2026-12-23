@@ -7,25 +7,14 @@ import {
   getNotebookConf,
   lsNotebooks,
 } from '@/api'
-import {
-  t,
-  tf,
-  toast,
-} from '@/core/i18n'
-import {
-  getRecord,
-  updateRecord,
-} from '@/core/records'
+import { t } from '@/core/i18n'
 import { settings } from '@/core/settings'
-import {
-  dayKey,
-  sanitizeInline,
-} from '@/utils/format'
+import { dayKey } from '@/utils/format'
+import { tagRecordBlock } from './recordBlock'
 import { buildRecordLine } from './recordText'
 
 /** 自动解析的笔记本缓存；仅在「自动」模式下使用，失败时清空 */
 let cachedAutoNotebook = ''
-const inflight = new Set<string>()
 
 function readLocalDailyNotebookId(): string {
   try {
@@ -84,8 +73,13 @@ export async function resolveDailyNotebook(): Promise<string> {
   return cachedAutoNotebook
 }
 
+/** 清空自动解析的笔记本缓存（日记笔记本不可用时调用） */
+export function resetDailyNotebookCache() {
+  cachedAutoNotebook = ''
+}
+
 /** 从事务响应里取新插入块的 id：data[0].doOperations[0].id */
-function extractBlockId(res: IWebSocketData): string {
+export function extractBlockId(res: IWebSocketData): string {
   const txs = Array.isArray(res?.data) ? res.data : []
   for (const tx of txs as any[]) {
     const ops = Array.isArray(tx?.doOperations) ? tx.doOperations : []
@@ -96,12 +90,14 @@ function extractBlockId(res: IWebSocketData): string {
   return ''
 }
 
-function responseError(res: IWebSocketData | null | undefined, fallback: string): string {
+/** 从事务响应里提取错误信息 */
+export function responseError(res: IWebSocketData | null | undefined, fallback: string): string {
   const msg = res && typeof (res as any).msg === 'string' ? (res as any).msg : ''
   return msg || fallback
 }
 
-async function appendLineToDaily(rec: SessionRecord): Promise<string> {
+/** 把一条记录写入日记：今天走 appendDailyNoteBlock，过去某天走 createDailyNote + appendBlockRaw */
+export async function appendLineToDaily(rec: SessionRecord): Promise<string> {
   const notebook = await resolveDailyNotebook()
   if (!notebook) throw new Error(t('toast.noNotebook'))
   const line = buildRecordLine(rec)
@@ -112,6 +108,7 @@ async function appendLineToDaily(rec: SessionRecord): Promise<string> {
     if (!res || res.code !== 0) throw new Error(responseError(res, 'appendDailyNoteBlock'))
     const blockId = extractBlockId(res)
     if (!blockId) throw new Error('appendDailyNoteBlock: missing block id')
+    await tagRecordBlock(blockId)
     return blockId
   }
   // 跨天补记（恢复时已过零点）：先创建或获取目标日期的日记，再追加
@@ -123,39 +120,6 @@ async function appendLineToDaily(rec: SessionRecord): Promise<string> {
   if (!res || res.code !== 0) throw new Error(responseError(res, 'appendBlock'))
   const blockId = extractBlockId(res)
   if (!blockId) throw new Error('appendBlock: missing block id')
+  await tagRecordBlock(blockId)
   return blockId
-}
-
-/** 把一条记录写入日记（今天走 appendDailyNoteBlock，过去某天走 createDailyNote + appendBlock） */
-export async function writeRecordToDaily(recordId: string): Promise<boolean> {
-  const rec = getRecord(recordId)
-  if (!rec) return false
-  if (rec.dailyWritten && rec.recordBlockId) return true
-  if (inflight.has(recordId)) return false
-  inflight.add(recordId)
-  const targetDay = dayKey(rec.finishedAt)
-  const isToday = targetDay === dayKey(Date.now())
-  try {
-    const blockId = await appendLineToDaily(rec)
-    updateRecord(recordId, {
-      recordBlockId: blockId,
-      dailyWritten: true,
-      dailyError: undefined,
-    })
-    if (isToday) toast(t('toast.dailyWritten'), 'info', 2500)
-    else toast(tf('toast.dailyWrittenPast', { date: targetDay }), 'info', 3000)
-    return true
-  } catch (err) {
-    cachedAutoNotebook = ''
-    const raw = err instanceof Error ? err.message : String(err)
-    const msg = sanitizeInline(raw, 120) || 'unknown error'
-    updateRecord(recordId, {
-      dailyWritten: false,
-      dailyError: msg,
-    })
-    toast(tf('toast.dailyWriteFailed', { msg }), 'error', 4000)
-    return false
-  } finally {
-    inflight.delete(recordId)
-  }
 }

@@ -2,8 +2,17 @@ export type TimerStatus = 'idle' | 'running' | 'paused'
 
 export type TimerMode = 'countdown' | 'countup'
 
-/** ask: 结束时弹窗询问；auto: 结束时直接写入日记；manual: 不询问也不自动写，仅保存在历史中 */
+/** ask: 结束时弹窗询问；auto: 结束时直接写入；manual: 不询问也不自动写，仅保存在历史中 */
 export type DailyWriteMode = 'ask' | 'auto' | 'manual'
+
+/** daily: 今日日记；doc: 指定文档 */
+export type RecordTarget = 'daily' | 'doc'
+
+/** 记录提示块的边框样式：card 卡片 / bar 侧条 / dashed 虚线 / underline 底线 / minimal 极简 / native 原生（跟随主题） */
+export type RecordBorder = 'card' | 'bar' | 'dashed' | 'underline' | 'minimal' | 'native'
+
+/** 记录提示块的配色：tomato / amber / teal / blue / violet / theme（主题主色） */
+export type RecordAccent = 'tomato' | 'amber' | 'teal' | 'blue' | 'violet' | 'theme'
 
 export interface TimerState {
   status: TimerStatus
@@ -37,12 +46,15 @@ export interface SessionRecord {
   task: string
   docId: string
   docTitle: string
-  /** 展示用标签，同时作为块引用的锚文本，如「🍅 14:05–14:30 · 25 分钟 · 写周报」 */
+  /** 展示用标签，同时作为插入笔记时块引用的锚文本，如「🍅 14:05–14:30 · 25 分钟 · 写周报」 */
   label: string
-  /** 日记中记录块的 id；未写入时为空字符串 */
+  /** 记录本体的块 id（日记或指定文档里的提示块）；未写入时为空字符串 */
   recordBlockId: string
+  /** 记录本体是否已写入（日记或指定文档） */
   dailyWritten: boolean
   dailyError?: string
+  /** 记录本体写入的位置：'doc' 为指定文档；缺省视为日记 */
+  writtenTarget?: 'daily' | 'doc'
 }
 
 export interface TomatoSettings {
@@ -53,6 +65,16 @@ export interface TomatoSettings {
   dailyWriteMode: DailyWriteMode
   /** 日记所在笔记本 id；空字符串表示自动（跟随思源当前日记笔记本） */
   dailyNotebook: string
+  /** 记录写入位置 */
+  recordTarget: RecordTarget
+  /** 目标文档 id；空字符串表示未选择 */
+  recordDocId: string
+  /** 目标文档标题缓存（用于界面展示） */
+  recordDocTitle: string
+  /** 写成提示块的记录使用的边框样式 */
+  recordBorder: RecordBorder
+  /** 写成提示块的记录使用的强调色 */
+  recordAccent: RecordAccent
 }
 
 export interface DayBucket {

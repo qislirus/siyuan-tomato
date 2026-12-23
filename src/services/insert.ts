@@ -8,17 +8,15 @@ import {
   t,
   toast,
 } from '@/core/i18n'
-import { sanitizeAnchor } from '@/utils/format'
-import { buildRecordLabel } from './recordText'
+import { buildRecordRef } from './recordText'
 
 /** 把记录的块引用超链接插入当前笔记的光标处 */
 export function insertRecordRef(rec: SessionRecord): void {
-  if (!rec.recordBlockId) {
+  const data = buildRecordRef(rec)
+  if (!data) {
     toast(t('toast.notWrittenYet'), 'info', 2500)
     return
   }
-  const anchor = sanitizeAnchor(rec.label || buildRecordLabel(rec), 100)
-  const data = anchor ? `((${rec.recordBlockId} "${anchor}"))` : `((${rec.recordBlockId}))`
   let status = 'failed'
   try {
     status = insertContent({

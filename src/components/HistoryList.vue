@@ -1,5 +1,8 @@
 <template>
-  <section class="tm-history">
+  <section
+    ref="rootEl"
+    class="tm-history"
+  >
     <h3 class="tm-section-title">
       {{ t('history.title') }}
     </h3>
@@ -41,106 +44,171 @@
               <span class="tm-rec__dur">{{ durationLabel(rec) }}</span>
             </div>
             <div class="tm-rec__bottom">
-              <div class="tm-rec__info">
-                <span
-                  v-if="rec.task"
-                  class="tm-rec__task"
-                  :title="rec.task"
-                >{{ rec.task }}</span>
+              <div
+                v-if="editingId === rec.id"
+                class="tm-rec__edit"
+              >
+                <input
+                  v-model="editValue"
+                  type="text"
+                  class="tm-rec__edit-input"
+                  maxlength="80"
+                  :placeholder="t('task.placeholder')"
+                  :aria-label="t('history.edit')"
+                  autocomplete="off"
+                  @keydown.enter.prevent="saveEdit(rec)"
+                  @keydown.esc.prevent="cancelEdit"
+                >
                 <button
-                  v-if="rec.docId"
                   type="button"
-                  class="tm-rec__doc"
-                  :title="docTitle(rec)"
-                  :aria-label="docTitle(rec)"
-                  @click="openBlock(rec.docId)"
+                  class="tm-act tm-act--save"
+                  :disabled="editSaving"
+                  :title="t('history.editSave')"
+                  :aria-label="t('history.editSave')"
+                  @click="saveEdit(rec)"
                 >
                   <svg
-                    class="tm-icon"
-                    width="12"
-                    height="12"
+                    width="15"
+                    height="15"
                     aria-hidden="true"
                   >
-                    <use xlink:href="#iconTomatoDoc" />
+                    <use xlink:href="#iconTomatoCheck" />
                   </svg>
-                  <span class="tm-rec__docname">{{ docName(rec) }}</span>
                 </button>
-              </div>
-              <div class="tm-rec__actions">
                 <button
-                  v-if="rec.recordBlockId"
                   type="button"
                   class="tm-act"
-                  :title="t('history.insert')"
-                  :aria-label="t('history.insert')"
-                  @click="insertRecordRef(rec)"
+                  :disabled="editSaving"
+                  :title="t('history.editCancel')"
+                  :aria-label="t('history.editCancel')"
+                  @click="cancelEdit"
                 >
                   <svg
                     width="15"
                     height="15"
                     aria-hidden="true"
                   >
-                    <use xlink:href="#iconTomatoInsert" />
-                  </svg>
-                </button>
-                <button
-                  v-if="rec.dailyWritten && rec.recordBlockId"
-                  type="button"
-                  class="tm-act"
-                  :title="t('history.openRecord')"
-                  :aria-label="t('history.openRecord')"
-                  @click="openBlock(rec.recordBlockId)"
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    aria-hidden="true"
-                  >
-                    <use xlink:href="#iconTomatoOpen" />
-                  </svg>
-                </button>
-                <button
-                  v-if="!rec.dailyWritten"
-                  type="button"
-                  class="tm-write"
-                  :class="{ 'is-error': !!rec.dailyError }"
-                  :disabled="isWriting(rec.id)"
-                  :title="writeTitle(rec)"
-                  @click="onWrite(rec.id)"
-                >
-                  <svg
-                    class="tm-icon"
-                    width="13"
-                    height="13"
-                    aria-hidden="true"
-                  >
-                    <use :xlink:href="rec.dailyError ? '#iconTomatoRetry' : '#iconTomatoNote'" />
-                  </svg>
-                  <span>{{ rec.dailyError ? t('history.retry') : t('history.writeDaily') }}</span>
-                </button>
-                <button
-                  type="button"
-                  class="tm-act tm-act--danger"
-                  :title="t('history.delete')"
-                  :aria-label="t('history.delete')"
-                  @click="onDelete(rec)"
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    aria-hidden="true"
-                  >
-                    <use xlink:href="#iconTomatoTrash" />
+                    <use xlink:href="#iconTomatoClose" />
                   </svg>
                 </button>
               </div>
+              <template v-else>
+                <div class="tm-rec__info">
+                  <span
+                    v-if="rec.task"
+                    class="tm-rec__task"
+                    :title="rec.task"
+                  >{{ rec.task }}</span>
+                  <button
+                    v-if="rec.docId"
+                    type="button"
+                    class="tm-rec__doc"
+                    :title="docTitle(rec)"
+                    :aria-label="docTitle(rec)"
+                    @click="openBlock(rec.docId)"
+                  >
+                    <svg
+                      class="tm-icon"
+                      width="12"
+                      height="12"
+                      aria-hidden="true"
+                    >
+                      <use xlink:href="#iconTomatoDoc" />
+                    </svg>
+                    <span class="tm-rec__docname">{{ docName(rec) }}</span>
+                  </button>
+                </div>
+                <div class="tm-rec__actions">
+                  <button
+                    v-if="rec.recordBlockId"
+                    type="button"
+                    class="tm-act"
+                    :title="t('history.insert')"
+                    :aria-label="t('history.insert')"
+                    @click="handleInsert(rec)"
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      aria-hidden="true"
+                    >
+                      <use xlink:href="#iconTomatoInsert" />
+                    </svg>
+                  </button>
+                  <button
+                    v-if="rec.dailyWritten && rec.recordBlockId"
+                    type="button"
+                    class="tm-act"
+                    :title="t('history.openRecord')"
+                    :aria-label="t('history.openRecord')"
+                    @click="handleOpenRecord(rec)"
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      aria-hidden="true"
+                    >
+                      <use xlink:href="#iconTomatoOpen" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="tm-act"
+                    :title="t('history.edit')"
+                    :aria-label="t('history.edit')"
+                    @click="startEdit(rec)"
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      aria-hidden="true"
+                    >
+                      <use xlink:href="#iconTomatoEdit" />
+                    </svg>
+                  </button>
+                  <button
+                    v-if="needsWrite(rec)"
+                    type="button"
+                    class="tm-write"
+                    :class="{ 'is-error': !!rec.dailyError }"
+                    :disabled="isWriting(rec.id)"
+                    :title="writeTitle(rec)"
+                    @click="onWrite(rec.id)"
+                  >
+                    <svg
+                      class="tm-icon"
+                      width="13"
+                      height="13"
+                      aria-hidden="true"
+                    >
+                      <use :xlink:href="writeIcon(rec)" />
+                    </svg>
+                    <span>{{ writeLabel(rec) }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="tm-act tm-act--danger"
+                    :title="t('history.delete')"
+                    :aria-label="t('history.delete')"
+                    @click="onDelete(rec)"
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      aria-hidden="true"
+                    >
+                      <use xlink:href="#iconTomatoTrash" />
+                    </svg>
+                  </button>
+                </div>
+              </template>
             </div>
             <p
               v-if="rec.dailyError"
               class="tm-rec__error"
               :title="rec.dailyError"
             >
-              {{ tf('toast.dailyWriteFailed', { msg: rec.dailyError }) }}
+              {{ tf('toast.writeFailed', { msg: rec.dailyError }) }}
             </p>
           </li>
         </ul>
@@ -162,8 +230,10 @@ import type { SessionRecord } from '@/types/tomato'
 import { confirm } from 'siyuan'
 import {
   computed,
+  nextTick,
   ref,
 } from 'vue'
+import { updateBlockRaw } from '@/api'
 import { clockNow } from '@/core/clock'
 import {
   t,
@@ -172,18 +242,27 @@ import {
 } from '@/core/i18n'
 import {
   focusSummary,
+  needsWrite,
   records,
   removeRecord,
+  updateRecord,
 } from '@/core/records'
-import { writeRecordToDaily } from '@/services/dailyNote'
+import { settings } from '@/core/settings'
 import {
   insertRecordRef,
   openBlock,
 } from '@/services/insert'
 import {
+  recordBlockExists,
+  tagRecordBlock,
+} from '@/services/recordBlock'
+import {
+  buildRecordLabel,
+  buildRecordLine,
   durationSuffix,
   durationText,
 } from '@/services/recordText'
+import { writeRecord } from '@/services/recordWrite'
 import {
   addDays,
   dayKey,
@@ -205,6 +284,10 @@ interface HistoryBucket {
 
 const limit = ref(PAGE)
 const writingIds = ref<string[]>([])
+const rootEl = ref<HTMLElement | null>(null)
+const editingId = ref('')
+const editValue = ref('')
+const editSaving = ref(false)
 
 const todayKey = computed(() => dayKey(clockNow.value))
 const yesterdayKey = computed(() => dayKey(addDays(startOfDay(clockNow.value), -1)))
@@ -266,9 +349,19 @@ function docTitle(rec: SessionRecord): string {
   return title ? tf('doc.openNamed', { title }) : t('doc.open')
 }
 
+function writeLabel(rec: SessionRecord): string {
+  if (settings.recordTarget === 'doc') return rec.dailyError ? t('history.retryDoc') : t('history.writeDoc')
+  return rec.dailyError ? t('history.retry') : t('history.writeDaily')
+}
+
+function writeIcon(rec: SessionRecord): string {
+  if (rec.dailyError) return '#iconTomatoRetry'
+  return '#iconTomatoNote'
+}
+
 function writeTitle(rec: SessionRecord): string {
-  if (rec.dailyError) return tf('toast.dailyWriteFailed', { msg: rec.dailyError })
-  return t('history.writeDaily')
+  if (rec.dailyError) return tf('toast.writeFailed', { msg: rec.dailyError })
+  return writeLabel(rec)
 }
 
 function isWriting(id: string): boolean {
@@ -279,10 +372,108 @@ async function onWrite(id: string) {
   if (isWriting(id)) return
   writingIds.value = [...writingIds.value, id]
   try {
-    await writeRecordToDaily(id)
+    await writeRecord(id)
   } finally {
     writingIds.value = writingIds.value.filter((item) => item !== id)
   }
+}
+
+/**
+ * 记录块还在吗？已被删除时（例如用户手动删掉了文档里的记录）把记录重置为「未写入」，
+ * 「写入」按钮会重新出现，可重新写入一份；查询失败时不拦截原操作。
+ */
+async function ensureRecordAlive(rec: SessionRecord): Promise<boolean> {
+  const id = rec.recordBlockId
+  if (!id) return false
+  const exists = await recordBlockExists(id)
+  if (exists !== false) return true
+  updateRecord(rec.id, {
+    recordBlockId: '',
+    dailyWritten: false,
+  })
+  toast(t('toast.recordBlockMissing'), 'info', 3500)
+  return false
+}
+
+async function handleInsert(rec: SessionRecord) {
+  if (await ensureRecordAlive(rec)) insertRecordRef(rec)
+}
+
+async function handleOpenRecord(rec: SessionRecord) {
+  if (await ensureRecordAlive(rec)) openBlock(rec.recordBlockId)
+}
+
+function startEdit(rec: SessionRecord) {
+  if (editSaving.value) return
+  editingId.value = rec.id
+  editValue.value = rec.task
+  void nextTick(() => {
+    const input = rootEl.value?.querySelector<HTMLInputElement>('.tm-rec__edit-input')
+    input?.focus()
+    input?.select()
+  })
+}
+
+function cancelEdit() {
+  if (editSaving.value) return
+  editingId.value = ''
+  editValue.value = ''
+}
+
+async function saveEdit(rec: SessionRecord) {
+  if (editingId.value !== rec.id || editSaving.value) return
+  const task = sanitizeInline(editValue.value, 80)
+  editingId.value = ''
+  editValue.value = ''
+  const label = buildRecordLabel({
+    ...rec,
+    task,
+  })
+  if (task === rec.task && label === rec.label) return
+  // 先落本地存储，离线也能保留新标题
+  updateRecord(rec.id, {
+    task,
+    label,
+  })
+  if (!rec.recordBlockId) {
+    toast(t('toast.titleUpdated'), 'info', 2000)
+    return
+  }
+  editSaving.value = true
+  try {
+    const updated: SessionRecord = {
+      ...rec,
+      task,
+      label,
+    }
+    const bodyRes = await updateBlockRaw('markdown', buildRecordLine(updated), rec.recordBlockId)
+    if (!bodyRes || bodyRes.code !== 0) {
+      await handleSyncFailure(rec, sanitizeInline(bodyRes?.msg || 'updateBlock', 120))
+      return
+    }
+    // updateBlock 会清空自定义块属性，重新打上样式标记
+    await tagRecordBlock(rec.recordBlockId)
+    toast(t('toast.titleUpdatedSynced'), 'info', 2000)
+  } catch (err) {
+    const raw = err instanceof Error ? err.message : String(err)
+    await handleSyncFailure(rec, sanitizeInline(raw, 120) || 'updateBlock')
+  } finally {
+    editSaving.value = false
+  }
+}
+
+/** 同步文档失败：记录块已不存在时重置写入状态，否则提示失败原因 */
+async function handleSyncFailure(rec: SessionRecord, msg: string) {
+  const exists = await recordBlockExists(rec.recordBlockId)
+  if (exists === false) {
+    updateRecord(rec.id, {
+      recordBlockId: '',
+      dailyWritten: false,
+    })
+    toast(t('toast.recordBlockMissing'), 'info', 3500)
+    return
+  }
+  toast(tf('toast.docSyncFailed', { msg }), 'error', 3500)
 }
 
 function onDelete(rec: SessionRecord) {
@@ -409,6 +600,39 @@ function onDelete(rec: SessionRecord) {
   min-height: 22px;
 }
 
+.tm-rec__edit {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tm-rec__edit-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--tm-line);
+  border-radius: 6px;
+  outline: none;
+  background: var(--tm-ctrl);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 24px;
+  color: var(--b3-theme-on-background);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tm-rec__edit-input::placeholder {
+  color: var(--tm-faint);
+}
+
+.tm-rec__edit-input:focus {
+  border-color: var(--tm-accent);
+  background: var(--b3-theme-background);
+}
+
 .tm-rec__info {
   display: flex;
   align-items: center;
@@ -498,6 +722,21 @@ function onDelete(rec: SessionRecord) {
 .tm-act--danger:hover {
   background: var(--tm-ctrl);
   color: var(--b3-theme-error);
+}
+
+.tm-act--save {
+  color: var(--tm-accent-text);
+}
+
+.tm-act--save:hover {
+  background: var(--tm-accent-soft);
+  color: var(--tm-accent-text);
+}
+
+.tm-act:disabled {
+  opacity: 0.5;
+  cursor: default;
+  pointer-events: none;
 }
 
 .tm-act:focus-visible {
