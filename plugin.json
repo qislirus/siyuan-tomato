@@ -2,7 +2,7 @@
   "name": "siyuan-tomato",
   "author": "qislirus",
   "url": "https://github.com/qislirus/siyuan-tomato",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minAppVersion": "3.8.8",
   "backends": [
     "all"
@@ -18,9 +18,9 @@
     "zh-CN": "番茄钟"
   },
   "description": {
-    "default": "A pomodoro focus timer for SiYuan: countdown & count up, focus stats, and editable focus records written as callouts to daily notes or a chosen document.",
-    "en": "A pomodoro focus timer for SiYuan: countdown & count up, focus stats, and editable focus records written as callouts to daily notes or a chosen document.",
-    "zh-CN": "思源番茄钟：倒计时与正向计时、专注数据统计，专注记录以提示块形式写入日记或指定文档，并可重新编辑标题。"
+    "default": "A pomodoro focus timer for SiYuan: countdown & count-up timers, focus records written as callouts to daily notes or a chosen document, history and focus statistics.",
+    "en": "A pomodoro focus timer for SiYuan: countdown & count-up timers, focus records written as callouts to daily notes or a chosen document, history and focus statistics.",
+    "zh-CN": "思源番茄钟：倒计时与正向计时，专注记录以提示块写入日记或指定文档，支持历史记录与专注数据统计。"
   },
   "readme": {
     "default": "README.md",
@@ -37,8 +37,11 @@
     "tomato",
     "timer",
     "focus",
+    "statistics",
+    "siyuan",
     "番茄钟",
     "专注",
-    "计时"
+    "计时",
+    "统计"
   ]
 }

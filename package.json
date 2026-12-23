@@ -1,8 +1,8 @@
 {
   "name": "siyuan-tomato",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
-  "description": "A pomodoro focus timer plugin for SiYuan: countdown & count-up, focus stats, and editable focus records written to daily notes or a chosen document.",
+  "description": "A pomodoro focus timer for SiYuan: countdown & count-up timers, focus records written as callouts to daily notes or a chosen document, history and focus statistics.",
   "author": "qislirus",
   "license": "MIT",
   "homepage": "https://github.com/qislirus/siyuan-tomato",
