@@ -143,13 +143,3 @@ export function sanitizeInline(text: string, max = 80): string {
   const clean = String(text ?? '').replace(/\s+/g, ' ').trim()
   return clean.length > max ? clean.slice(0, max).trim() : clean
 }
-
-/** 清洗块引用锚文本：去掉会破坏 ((id "anchor")) 语法的字符 */
-export function sanitizeAnchor(text: string, max = 80): string {
-  const clean = String(text ?? '')
-    .replace(/[\r\n]+/g, ' ')
-    .replace(/["'()（）`]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  return clean.length > max ? clean.slice(0, max).trim() : clean
-}

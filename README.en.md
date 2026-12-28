@@ -41,7 +41,7 @@ Failed writes show the reason in the history and can be retried.
 
 Grouped by date, showing the time range, duration, task and linked note of every session. From each row you can:
 
-- insert a **block reference** to the record at the caret of the current note;
+- insert the record as a **callout card** at the caret of the current note (any record can be inserted directly — it doesn't need to be written to the daily note or a document first, and the card gets the record styling);
 - open the record block, or open the linked note;
 - **write / retry** a record that hasn't been written yet;
 - **edit the title** — the record block already written to the daily note or document is updated in sync;
@@ -61,7 +61,7 @@ Grouped by date, showing the time range, duration, task and linked note of every
 
 ### Record appearance
 
-Callout records written to the daily note or a document can be styled with a **border style** and an **accent color**; changes apply immediately to records already written, with a live preview in settings:
+Callout records written to the daily note or a document — and record cards inserted into a note from history — can be styled with a **border style** and an **accent color**; changes apply immediately to records already written, with a live preview in settings:
 
 | Border style | Look |
 | --- | --- |

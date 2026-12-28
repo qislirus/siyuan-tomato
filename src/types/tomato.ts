@@ -46,7 +46,7 @@ export interface SessionRecord {
   task: string
   docId: string
   docTitle: string
-  /** 展示用标签，同时作为插入笔记时块引用的锚文本，如「🍅 14:05–14:30 · 25 分钟 · 写周报」 */
+  /** 展示用标签，如「🍅 14:05–14:30 · 25 分钟 · 写周报」 */
   label: string
   /** 记录本体的块 id（日记或指定文档里的提示块）；未写入时为空字符串 */
   recordBlockId: string

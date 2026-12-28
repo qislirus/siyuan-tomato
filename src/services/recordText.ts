@@ -4,7 +4,6 @@ import {
   formatDurationText,
   formatMonthDay,
   formatTimeRange,
-  sanitizeAnchor,
   sanitizeInline,
 } from '@/utils/format'
 
@@ -31,7 +30,7 @@ function escapeInlineMd(text: string): string {
   return text.replace(/[\\*_`~]/g, '\\$&')
 }
 
-/** 展示用标签，同时作为插入笔记时块引用的锚文本 */
+/** 存在记录里的一行式标签，如「🍅 14:05–14:30 · 25 分钟 · 写周报」 */
 export function buildRecordLabel(
   rec: Pick<SessionRecord, 'mode' | 'startedAt' | 'finishedAt' | 'durationSec' | 'completed' | 'task'>,
 ): string {
@@ -56,11 +55,4 @@ export function buildRecordLine(rec: SessionRecord): string {
   const task = sanitizeInline(rec.task, 80)
   const body = task ? `**${escapeInlineMd(task)}**` : `*${t('record.noTask')}*`
   return `> [!TIP] ${statusEmoji(rec)} **${date} ${range} · ${dur}**\n> ${body}`
-}
-
-/** 指向记录块本身的块引用：((recordBlockId "锚文本"))；无记录块 id 时为空字符串 */
-export function buildRecordRef(rec: SessionRecord): string {
-  if (!rec.recordBlockId) return ''
-  const anchor = sanitizeAnchor(rec.label || buildRecordLabel(rec), 100)
-  return anchor ? `((${rec.recordBlockId} "${anchor}"))` : `((${rec.recordBlockId}))`
 }

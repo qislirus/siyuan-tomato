@@ -120,7 +120,6 @@
                 </div>
                 <div class="tm-rec__actions">
                   <button
-                    v-if="rec.recordBlockId"
                     type="button"
                     class="tm-act"
                     :title="t('history.insert')"
@@ -249,7 +248,7 @@ import {
 } from '@/core/records'
 import { settings } from '@/core/settings'
 import {
-  insertRecordRef,
+  insertRecordCard,
   openBlock,
 } from '@/services/insert'
 import {
@@ -395,8 +394,8 @@ async function ensureRecordAlive(rec: SessionRecord): Promise<boolean> {
   return false
 }
 
-async function handleInsert(rec: SessionRecord) {
-  if (await ensureRecordAlive(rec)) insertRecordRef(rec)
+function handleInsert(rec: SessionRecord) {
+  void insertRecordCard(rec)
 }
 
 async function handleOpenRecord(rec: SessionRecord) {

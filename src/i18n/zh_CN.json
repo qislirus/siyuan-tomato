@@ -175,7 +175,6 @@
   "toast.titleUpdatedSynced": "已更新标题并同步文档",
   "toast.docSyncFailed": "标题已更新，但同步文档失败：{msg}",
   "toast.noNotebook": "没有可用的笔记本",
-  "toast.notWrittenYet": "这条记录还没有写入，请先在历史记录里写入",
   "toast.inserted": "已插入到当前笔记",
   "toast.insertNoEditor": "没有可编辑的笔记，请先打开一篇文档",
   "toast.insertReadonly": "当前文档为只读，无法插入",

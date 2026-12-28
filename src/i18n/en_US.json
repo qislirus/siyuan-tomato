@@ -175,12 +175,11 @@
   "toast.titleUpdatedSynced": "Title updated and synced to the document",
   "toast.docSyncFailed": "Title updated, but syncing the document failed: {msg}",
   "toast.noNotebook": "No notebook available",
-  "toast.notWrittenYet": "This record hasn't been written yet — write it from history first",
   "toast.inserted": "Inserted into the current note",
   "toast.insertNoEditor": "No editable note is open — open a document first",
   "toast.insertReadonly": "The current document is read-only",
   "toast.insertBadRange": "Can't insert here — place the cursor in the document body",
-  "toast.insertFailed": "Couldn't insert the link",
+  "toast.insertFailed": "Couldn't insert the record",
   "toast.recordBlockMissing": "That record block no longer exists (deleted or moved) — marked as not written so you can write it again",
 
   "record.minutes": "{n} min",
